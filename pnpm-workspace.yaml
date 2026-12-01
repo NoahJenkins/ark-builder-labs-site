@@ -4,10 +4,17 @@ overrides:
   'brace-expansion@>=1.0.0 <1.1.21': 1.1.21
   'brace-expansion@>=2.0.0 <2.1.7': 2.1.7
   flatted@3.3.3: 3.4.2
+  # glob 13 ignore patterns omit braceExpandMax (GHSA-qxr8-q827-836c).
+  'glob@>=13.0.5 <14.0.6': ^14.0.6
+  # glob 10 is the only minimatch 9 parent. minimatch 11 drops the regexp
+  # pattern set glob 10 walks, so that pairing returns no files. glob 14
+  # depends on minimatch 11 itself.
+  'glob@>=10.0.0 <11.0.0': ^14.0.6
   'js-yaml@>=3.0.0 <3.15.2': 3.15.2
   'js-yaml@>=4.0.0 <4.3.2': 4.3.2
   # Remove unpatched sprintf-js; the patch below preserves the js-yaml 3 CLI.
   'js-yaml@^3>argparse': 2.0.1
+  'minimatch@>=7.0.0 <11.0.1': ^11.0.1
   picomatch@2.3.1: 2.3.2
   picomatch@4.0.3: 4.0.4
   postcss@8.4.31: 8.5.23
