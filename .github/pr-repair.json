@@ -77,8 +77,9 @@
     }
   },
   "review": {
-    "requireCodex": false,
-    "agentLogins": []
+    "requireCodex": true,
+    "agentLogins": [],
+    "originals": "major"
   },
   "merge": {
     "originals": "major",
