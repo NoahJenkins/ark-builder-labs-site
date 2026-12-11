@@ -30,7 +30,7 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 - **Typical duration:** ~4-12 minutes
 
 ### 5) Dependabot Auto-Merge
-- **Trigger conditions:** `pull_request_target` (`opened`, `synchronize`, `reopened`) for `dependabot[bot]` PRs
+- **Trigger conditions:** `pull_request` (`opened`, `synchronize`, `reopened`) for non-draft `dependabot[bot]` PRs into `main` from this repository
 - **Actions performed:** Read update metadata with `dependabot/fetch-metadata`, enable native squash auto-merge for patch/minor, grouped, and GitHub Actions updates, and label ungrouped majors `major-update`
 - **Success criteria:** Auto-merge is enabled and branch protection waits for `TypeScript & Lint`, `Jest Tests`, `Build Check`, and `Playwright Tests`
 - **Timeout:** 5 minutes
