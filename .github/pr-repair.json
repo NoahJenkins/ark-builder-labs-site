@@ -10,7 +10,7 @@
   },
   "eligibility": {
     "updates": {
-      "npm_and_yarn": "non-major",
+      "npm_and_yarn": "all",
       "github_actions": "all"
     },
     "securityMajors": true
@@ -20,7 +20,14 @@
       "src/app/**",
       "src/components/**",
       "src/lib/**",
-      "package.json"
+      "package.json",
+      "next.config.*",
+      "tailwind.config.*",
+      "postcss.config.*",
+      "tsconfig*.json",
+      "eslint.config.*",
+      "jest.config.*",
+      "playwright.config.*"
     ],
     "context": [
       "src/app/**",
@@ -28,10 +35,11 @@
       "src/lib/**"
     ],
     "limits": {
-      "repairPerPr": 2,
-      "reviewPerPr": 4,
+      "repairPerPr": 3,
+      "reviewPerPr": 3,
       "syncPerHead": 1,
-      "dailyModelTasks": 6
+      "dailyModelTasks": 4,
+      "monthlyModelTasks": 40
     }
   },
   "runtimes": [],
@@ -73,7 +81,7 @@
     "agentLogins": []
   },
   "merge": {
-    "originals": false,
+    "originals": "major",
     "approve": "app",
     "production": {
       "kind": "deployments",
