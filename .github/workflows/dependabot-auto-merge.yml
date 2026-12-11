@@ -1,10 +1,16 @@
 name: Dependabot auto-merge
 
-# Event-driven: runs once per Dependabot PR update and turns on native
-# auto-merge. GitHub itself then waits for the required checks on main.
-# No checkout: nothing from the PR is executed under pull_request_target.
+# pull_request, not pull_request_target. GitHub's default policy for public
+# repositories blocks pull_request_target unless an Actions policy allows it.
+# pull_request is the safer event: this file does not check out or run pull
+# request code, and it does not read secrets. Dependabot's GITHUB_TOKEN stays
+# read-only unless the job permissions below raise it. The job runs for a
+# non-draft pull request into main whose author is dependabot[bot] and whose
+# head repository is this one. github.actor is not a job condition, so a
+# maintainer push onto that branch still runs the update-type steps. Fork
+# pull requests never run the job.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions: {}
@@ -15,7 +21,11 @@ concurrency:
 
 jobs:
   enable:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

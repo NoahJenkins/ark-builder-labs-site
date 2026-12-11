@@ -1,6 +1,6 @@
 # CI and Branch Protection Architecture
 
-Last updated: 2026-10-22
+Last updated: 2026-12-11
 
 ## CI Required Checks
 
@@ -38,7 +38,7 @@ Security grouping changes pull request packaging. It does not add an ignore rule
 
 Workflow: `.github/workflows/dependabot-auto-merge.yml` (event-driven, no polling).
 
-- Trigger: `pull_request_target` on `opened`, `synchronize`, `reopened`, for PRs authored by `dependabot[bot]` only. Nothing from the PR is checked out or executed.
+- Trigger: `pull_request` on `opened`, `synchronize`, `reopened`, for non-draft PRs into `main` authored by `dependabot[bot]` whose head repository is this one. `github.actor` is not a condition. Nothing from the PR is checked out or executed.
 - Patch/minor updates, grouped updates, and every GitHub Actions bump get native auto-merge (`gh pr merge --auto --squash`). GitHub waits for the four required checks.
 - Ungrouped major updates get the `major-update` label and are left to pr-repair or a human.
 - Auto-merge is enabled with `GITHUB_TOKEN`, so the merge itself does not start the `push` CI run on `main`. Vercel still deploys because its Git integration is a webhook.
