@@ -30,7 +30,7 @@ Configuration: `.github/dependabot.yml`
 - `github-actions-patch-minor` groups all GitHub Actions patch and minor version updates.
 - `github-actions-security` groups GitHub Actions security updates with `applies-to: security-updates`.
 - Major version updates remain standalone.
-- No Dependabot reviewer, assignee, or ignore rules are configured.
+- No Dependabot reviewer or assignee is configured. The only ignore rule holds `typescript` at 6.x: typescript-eslint and eslint-config-next require `typescript <6.1.0`, so a TypeScript 7 update cannot pass lint until typescript-eslint supports it ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). Remove the rule then.
 
 Security grouping changes pull request packaging. It does not add an ignore rule or routine schedule gate for urgent fixes.
 

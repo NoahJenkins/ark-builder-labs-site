@@ -1,14 +1,28 @@
 import { spawnSync } from 'node:child_process'
+import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import path from 'node:path'
 import matter from 'gray-matter'
 import { getBlogPost, getBlogPosts } from '@/lib/blog'
 
 const matterRequire = createRequire(require.resolve('gray-matter'))
 const yaml3 = matterRequire('js-yaml')
-const eslintRequire = createRequire(require.resolve('eslint'))
-const eslintrcRequire = createRequire(eslintRequire.resolve('@eslint/eslintrc'))
-const yaml4 = eslintrcRequire('js-yaml')
 const cliPath = matterRequire.resolve('js-yaml/bin/js-yaml.js')
+
+// Every js-yaml version the lockfile installs, whichever package pulls it in.
+// eslint 9 brought js-yaml 4 through @eslint/eslintrc; eslint 10 dropped it.
+// Reading the lockfile keeps each locked copy covered without naming its parent.
+const pnpmStore = path.join(process.cwd(), 'node_modules', '.pnpm')
+const storeRequire = createRequire(path.join(pnpmStore, 'package.json'))
+const lockfile = readFileSync(path.join(process.cwd(), 'pnpm-lock.yaml'), 'utf8')
+const packagesSection = lockfile.slice(lockfile.indexOf('\npackages:\n'), lockfile.indexOf('\nsnapshots:\n'))
+const lockedYamlVersions = [...new Set([...packagesSection.matchAll(/^  js-yaml@(\d+\.\d+\.\d+):$/gm)].map((m) => m[1]))]
+const storeDirs = readdirSync(pnpmStore)
+const yamlCopies: Array<[string, typeof yaml3]> = lockedYamlVersions.map((version) => {
+  const dir = storeDirs.find((d) => d === `js-yaml@${version}` || d.startsWith(`js-yaml@${version}_`))
+  if (!dir) throw new Error(`js-yaml@${version} is locked but not installed`)
+  return [`js-yaml@${version}`, storeRequire(path.join(pnpmStore, dir, 'node_modules', 'js-yaml'))]
+})
 
 describe('YAML dependency compatibility', () => {
   it('reads real blog frontmatter and preserves content and serialization', () => {
@@ -33,7 +47,11 @@ describe('YAML dependency compatibility', () => {
     })
   })
 
-  it.each([['blog YAML', yaml3], ['lint YAML', yaml4]])(
+  it('covers the gray-matter js-yaml copy', () => {
+    expect(yamlCopies.map(([, yaml]) => yaml)).toContain(yaml3)
+  })
+
+  it.each(yamlCopies)(
     '%s counts empty merge sources toward its work limit',
     (_name, yaml) => {
       const input = 'empty: &empty [{}, {}, {}]\ntargets:\n  - <<: *empty\n  - <<: *empty\n'
