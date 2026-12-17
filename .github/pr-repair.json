@@ -20,6 +20,9 @@
       "src/app/**",
       "src/components/**",
       "src/lib/**",
+      "src/*.{ts,tsx}",
+      "src/types/**",
+      "src/**/*.d.ts",
       "package.json",
       "next.config.*",
       "tailwind.config.*",
@@ -27,12 +30,30 @@
       "tsconfig*.json",
       "eslint.config.*",
       "jest.config.*",
+      "jest.setup.*",
       "playwright.config.*"
     ],
+    "protected": [
+      ".github/**",
+      "vercel.json",
+      "pnpm-workspace.yaml",
+      "patches/**",
+      ".nvmrc",
+      ".pre-commit-config.yaml",
+      ".agents/**",
+      "content/**",
+      "public/**"
+    ],
     "context": [
-      "src/app/**",
+      "{eslint,jest,next,postcss,tailwind}.config.*",
+      "jest.setup.*",
+      "tsconfig*.json",
+      "src/*.{ts,tsx}",
+      "src/types/**",
+      "src/lib/**",
       "src/components/**",
-      "src/lib/**"
+      "src/app/**/{page,layout,route,providers,robots,sitemap,not-found,error,global-error,loading,template,default}.{ts,tsx}",
+      "src/app/*.css"
     ],
     "limits": {
       "repairPerPr": 3,
