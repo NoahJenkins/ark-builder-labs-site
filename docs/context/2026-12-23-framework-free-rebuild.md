@@ -72,7 +72,7 @@ updates continue as before; they were 27 of 164 Dependabot commits.
 
 - **Pixels**: 10 pages, 3 screen sizes, light and dark: 60 full-page screenshots of each site. All match to within 16 pixels of anti-aliasing noise, except the blog post date below. Animated snow and rain were hidden because they are random.
 - **Animation**: menu, hover and scroll reveal timings match within a frame or two.
-- **Form checks**: 200,000 generated submissions got the same accept or reject result, and the same errors, from the old Zod schema and the new code.
+- **Form checks**: 200,000 generated submissions got the same accept or reject result, with the same fields flagged, from the old Zod schema and the new code.
 - **Posts**: the published post gives the same HTML from the old MDX renderer and the new one.
 - **Browsers**: end-to-end tests pass in Chromium, Firefox and a phone profile. WebKit (Safari) could not run on the test machine.
 
