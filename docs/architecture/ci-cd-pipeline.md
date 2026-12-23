@@ -58,7 +58,7 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 - **Production:**
 	- Trigger: Vercel Git integration on merge to `main` (outside GitHub Actions)
 	- URL: Configured in Vercel project settings
-	- Deployment method: Vercel runs the build command in `vercel.json` with no install step, serves `dist/`, and deploys `api/contact.ts` as a function
+	- Deployment method: Vercel runs the build command in `vercel.json`, serves `dist/`, and deploys `api/contact.ts` as a function. The site build skips the install step; Vercel still installs the development tools (six packages, about a second) before it compiles the function
 	- Rollback: Promote a previous successful Vercel deployment or revert the commit and redeploy
 
 ## Required Secrets & Environment Variables

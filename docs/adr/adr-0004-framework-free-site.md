@@ -35,15 +35,15 @@ build. Keep three development tools: TypeScript, Playwright and `@types/node`.
 - Browser features replace libraries: CSS transitions with `IntersectionObserver`
   for animation, view transitions for the menu indicator, speculation rules for
   link prefetching.
-- Vercel serves the files, and runs `api/contact.ts` as a function.
+- Vercel serves the files, and runs `api/contact.ts` as a function. It compiles that one file with the repository's TypeScript.
 
 ## Consequences
 
 ### Positive
 
-- **POS-001**: A Dependabot alert can now only concern a development tool or a CI action. Neither reaches visitors.
+- **POS-001**: A Dependabot alert can now only concern a development tool or a CI action. No code from either is sent to visitors.
 - **POS-002**: Pages show sooner and do far less work on phones. See the [performance notes](../context/2026-12-23-framework-free-rebuild.md).
-- **POS-003**: The build takes well under a second and needs no install.
+- **POS-003**: The site build takes well under a second and needs no install.
 - **POS-004**: Pages can be read with JavaScript off.
 
 ### Negative
