@@ -4,32 +4,26 @@ This file provides guidance to agents when working with code in this repository.
 
 - Build / run
   - Dev server: pnpm run dev
-  - Build: pnpm run build
-  - Lint: pnpm run lint
+  - Build: pnpm run build (writes `dist/`; needs Node only, no install)
+  - Lint: pnpm run lint (strict `tsc`)
 
-- Testing (non-obvious)
-  - Unit tests: Jest is configured; run a single unit test file with:
-    [`pnpm exec jest src/__tests__/components/blog-content.test.tsx`](src/__tests__/components/blog-content.test.tsx:1)
-    (Jest is wrapped with `next/jest` - see [`jest.config.js`](jest.config.js:1) and setup mocks in [`jest.setup.js`](jest.setup.js:1))
-  - E2E: Playwright is configured under [`tests/`] and uses a dev server. Run a single E2E file:
-    [`pnpm exec playwright test tests/navigation.spec.ts`](tests/navigation.spec.ts:1) or
-    pnpm run test:e2e -- tests/navigation.spec.ts
-    (See [`playwright.config.ts`](playwright.config.ts:1) — it starts the app with `pnpm run dev` and uses baseURL http://localhost:3000)
+- Testing
+  - Unit tests: `node --test src/__tests__/blog.test.ts` for one file, `pnpm test` for all.
+  - E2E: `pnpm run test:e2e tests/navigation.spec.ts`. Playwright builds the site and serves it on port 3000, or reuses a server that already runs there, which may be stale. Set `PORT` to be safe.
 
 - Key non-obvious rules (avoid mistakes)
-  - Unit tests must live under src/__tests__ (Jest). The Playwright tests live under tests/ and are ignored by Jest — do not mix locations. See [`jest.config.js`](jest.config.js:7-11) and [`playwright.config.ts`](playwright.config.ts:7).
-  - Jest setup (`jest.setup.js`) mocks `next/navigation`, `framer-motion`, IntersectionObserver, matchMedia, and global.fetch — tests rely on those mocks.
-  - Playwright webServer reuses existing server (reuseExistingServer: true) — CI behavior differs (retries/workers) when NODE env CI is set. See [`playwright.config.ts`](playwright.config.ts:71-81).
-  - Tailwind uses the PostCSS plugin [`@tailwindcss/postcss`] via [`postcss.config.mjs`](postcss.config.mjs:1) and requires `@theme inline` in [`src/app/globals.css`](src/app/globals.css:50). Removing this breaks CSS variable mapping.
-  - Animated gradients use inline `<style jsx>` for keyframes (see [`src/components/ui/animated-gradient.tsx`](src/components/ui/animated-gradient.tsx:22)) — follow that pattern for component-specific animations.
-  - Use the easing curve `[0.25, 0.25, 0.25, 0.75]` for Framer Motion transitions (see [`src/components/animations/fade-in.tsx`](src/components/animations/fade-in.tsx:49)).
-  - All configuration objects use `as const` for type safety (see [`src/lib/constants.ts`](src/lib/constants.ts:1)).
-  - Contact API at [`src/app/api/contact/route.ts`](src/app/api/contact/route.ts:11) simulates a 1s delay and logs only the first 100 chars of the message for privacy — do not remove that behavior.
+  - No npm packages in the site or its build. Development tools only: TypeScript, Playwright, `@types/node`. See [`docs/adr/adr-0004-framework-free-site.md`](docs/adr/adr-0004-framework-free-site.md:1).
+  - Node runs the TypeScript files directly by stripping types: import with the `.ts` extension, and use no enums, namespaces or parameter properties.
+  - Build HTML only with the `html` template tag in [`src/lib/html.ts`](src/lib/html.ts:1). It escapes every value. `raw()` skips that, so give it only trusted markup.
+  - Tailwind is gone. [`src/styles/utilities.css`](src/styles/utilities.css:1) holds only the utility classes in use, so a new class name does nothing until you add its rule.
+  - `* { border-color }` in [`src/styles/base.css`](src/styles/base.css:1) beats border color utilities on purpose; the design depends on it.
+  - `space-y-*` skips the last child, so a hidden sibling still shifts the layout. Create such elements in the browser script instead.
+  - Scroll reveals: use `reveal()` / `stagger()` from [`src/components/ui.ts`](src/components/ui.ts:1). Easing curve: `cubic-bezier(0.25, 0.25, 0.25, 0.75)`.
+  - `api/contact.ts` must stay self-contained, and must log only the first 100 chars of the message for privacy. Do not remove that behavior.
+  - Pages are static, so dates and content are fixed at build time. A blog post appears after a deploy.
+  - The CI job is still named `Jest Tests` because branch protection requires that name.
 
-- ESLint notes (non-obvious)
-  - Rules overridden in [`eslint.config.mjs`](eslint.config.mjs:15-19): `react/no-unescaped-entities` is off and `@typescript-eslint/no-empty-object-type` is off; unused vars are warned.
-
-(Only list surprising, project-specific constraints here — everything else follows standard Next.js/TypeScript practices.)
+(Only list surprising, project-specific constraints here — everything else follows standard practices.)
 
 ## Agent pull requests
 

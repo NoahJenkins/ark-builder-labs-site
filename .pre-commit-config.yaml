@@ -19,11 +19,12 @@ repos:
     hooks:
       - id: prettier
 
-  # Language-specific hooks for JavaScript/TypeScript
+  # Language-specific hooks for TypeScript
   - repo: local
     hooks:
-      - id: eslint
-        name: eslint
-        entry: pnpm exec eslint --max-warnings=0 --cache
+      - id: typecheck
+        name: typecheck
+        entry: pnpm lint
         language: system
-        types_or: [javascript, jsx, ts, tsx]
+        pass_filenames: false
+        types: [ts]

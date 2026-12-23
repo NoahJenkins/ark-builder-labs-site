@@ -17,20 +17,15 @@
   },
   "repair": {
     "editable": [
-      "src/app/**",
+      "api/**",
+      "scripts/**",
+      "src/client/**",
       "src/components/**",
       "src/lib/**",
-      "src/*.{ts,tsx}",
-      "src/types/**",
-      "src/**/*.d.ts",
+      "src/pages/**",
+      "src/styles/**",
       "package.json",
-      "next.config.*",
-      "tailwind.config.*",
-      "postcss.config.*",
       "tsconfig*.json",
-      "eslint.config.*",
-      "jest.config.*",
-      "jest.setup.*",
       "playwright.config.*"
     ],
     "protected": [
@@ -45,15 +40,14 @@
       "public/**"
     ],
     "context": [
-      "{eslint,jest,next,postcss,tailwind}.config.*",
-      "jest.setup.*",
-      "tsconfig*.json",
-      "src/*.{ts,tsx}",
-      "src/types/**",
-      "src/lib/**",
+      "api/**",
+      "scripts/**",
+      "src/client/**",
       "src/components/**",
-      "src/app/**/{page,layout,route,providers,robots,sitemap,not-found,error,global-error,loading,template,default}.{ts,tsx}",
-      "src/app/*.css"
+      "src/lib/**",
+      "src/pages/**",
+      "playwright.config.*",
+      "tsconfig*.json"
     ],
     "limits": {
       "repairPerPr": 3,
@@ -74,12 +68,9 @@
     "install": "pnpm install --frozen-lockfile --ignore-scripts",
     "commands": [
       "pnpm lint",
-      "pnpm exec tsc --noEmit",
-      "pnpm test --runInBand"
+      "pnpm test",
+      "pnpm build"
     ],
-    "env": {
-      "NEXT_TELEMETRY_DISABLED": "1"
-    },
     "timeoutMinutes": 25
   },
   "inference": {

@@ -1,6 +1,6 @@
 # CI and Branch Protection Architecture
 
-Last updated: 2026-12-11
+Last updated: 2026-12-23
 
 ## CI Required Checks
 
@@ -10,6 +10,8 @@ Main branch protection requires these exact GitHub Actions job names from `.gith
 - `Build Check`
 - `Playwright Tests`
 
+`Jest Tests` runs the unit tests with Node's own test runner. Jest is gone; the name stays because the protection rule matches it exactly. Rename both together.
+
 Branch protection requires strict current-base checks. Dependabot native auto-merge therefore waits until all four checks pass against the current `main` branch.
 
 ## CI Install Limits and Caches
@@ -17,7 +19,7 @@ Branch protection requires strict current-base checks. Dependabot native auto-me
 - The four jobs run in parallel. TypeScript/lint and Jest jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes.
 - Each package, browser, or Linux system-library install stops after 5 minutes. Node/pnpm setup stops after 3 minutes; explicit cache operations stop after 2 minutes. An install failure fails the job; there is no fallback install or automatic retry.
 - Every job uses the existing pnpm store cache and a frozen lockfile with `--prefer-offline`. This reuses downloaded packages while preserving lockfile validation and required lifecycle scripts; `node_modules` is not cached.
-- Playwright browser binaries use an exact OS, architecture, OS release (from `/etc/os-release`), and `pnpm-lock.yaml` cache key; `ubuntu-latest` moves between releases, and each release needs its own browser builds. A hit skips browser downloads. A miss installs and caches chromium, the only browser CI uses. Playwright runs against the production build (`next build` then `next start`). Broad restore keys are prohibited because a different lockfile can require different browser builds.
+- Playwright browser binaries use an exact OS, architecture, OS release (from `/etc/os-release`), and `pnpm-lock.yaml` cache key; `ubuntu-latest` moves between releases, and each release needs its own browser builds. A hit skips browser downloads. A miss installs and caches chromium, the only browser CI uses. Playwright builds the site and serves it with `scripts/serve.ts`. Broad restore keys are prohibited because a different lockfile can require different browser builds.
 - Linux system libraries are not part of the browser cache. They install on both cache hits and misses under the same 5-minute limit.
 - New commits cancel superseded CI runs. A setup timeout requires investigation before another run; do not retry it automatically or increase the limit to obtain a green result.
 
@@ -30,7 +32,7 @@ Configuration: `.github/dependabot.yml`
 - `github-actions-patch-minor` groups all GitHub Actions patch and minor version updates.
 - `github-actions-security` groups GitHub Actions security updates with `applies-to: security-updates`.
 - Major version updates remain standalone.
-- No Dependabot reviewer or assignee is configured. The only ignore rule holds `typescript` at 6.x: typescript-eslint and eslint-config-next require `typescript <6.1.0`, so a TypeScript 7 update cannot pass lint until typescript-eslint supports it ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). Remove the rule then.
+- No Dependabot reviewer, assignee, or ignore rule is configured. TypeScript 7 was held for typescript-eslint, which is no longer used.
 
 Security grouping changes pull request packaging. It does not add an ignore rule or routine schedule gate for urgent fixes.
 

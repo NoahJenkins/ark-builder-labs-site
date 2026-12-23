@@ -1,0 +1,54 @@
+/* Fits the Cal.com embed into its card and hides its branding. */
+[data-calendar] {
+  width: 100%;
+  height: auto;
+  min-height: 500px;
+  overflow: hidden;
+}
+.cal-container {
+  /* Hide all possible branding elements */
+  --cal-brand-color: transparent;
+}
+
+.cal-container .cal-branding,
+.cal-container [data-testid="branding"],
+.cal-container .powered-by,
+.cal-container a[href*="cal.com"],
+.cal-container [href*="cal.com"],
+.cal-container .cal-brand,
+.cal-container .branding,
+.cal-container footer,
+.cal-container .footer,
+.cal-container [data-cal-branding],
+.cal-container .cal-embed-footer,
+.cal-container .cal-embed-branding {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Remove extra spacing at bottom */
+.cal-container iframe {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Ensure no scrollbars on the container */
+.cal-container {
+  overflow: hidden !important;
+}
+
+/* Hide any potential bottom padding or margins */
+.cal-container *:last-child {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Custom brand color override */
+.cal-container * {
+  --cal-brand: transparent !important;
+  --cal-brand-emphasis: transparent !important;
+  --cal-brand-subtle: transparent !important;
+}

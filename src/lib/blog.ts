@@ -1,93 +1,85 @@
-import fs from 'fs'
-import path from 'path'
-import matter from 'gray-matter'
-import { encodePathSegment } from '@/lib/security'
+import fs from 'node:fs'
+import path from 'node:path'
 
 export interface BlogPost {
-  id: string
+  slug: string
   title: string
   excerpt: string
   category: string
+  /** YYYY-MM-DD */
   publishedAt: string
   readTime: string
   featured: boolean
-  content: string
-  slug: string
   image?: string
+  /** Markdown body, without front matter. */
+  content: string
 }
 
-const postsDirectory = path.join(process.cwd(), 'content/blog')
+const POSTS_DIR = path.join(import.meta.dirname, '../../content/blog')
 
-export function getBlogPosts(): BlogPost[] {
-  try {
-    if (!fs.existsSync(postsDirectory)) {
-      return []
-    }
+type FrontMatter = Record<string, string | boolean>
 
-    const fileNames = fs.readdirSync(postsDirectory)
-    const allPostsData = fileNames
-      .filter((fileName) => fileName.endsWith('.mdx'))
-      .map((fileName) => {
-        const slug = fileName.replace(/\.mdx$/, '')
-        const fullPath = path.join(postsDirectory, fileName)
-        const fileContents = fs.readFileSync(fullPath, 'utf8')
+/** Reads `key: value` front matter. Values are quoted text, plain text, or true/false. */
+export function parseFrontMatter(source: string): { data: FrontMatter; content: string } {
+  const match = /^---\r?\n(.*?)\r?\n---\r?\n?(.*)$/s.exec(source)
+  if (!match) throw new Error('front matter is missing: the file must start with a "---" block')
+  const data: FrontMatter = {}
+  for (const line of match[1]!.split(/\r?\n/)) {
+    if (/^\s*(#.*)?$/.test(line)) continue
+    const entry = /^(\w+):\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^"'#]*?))\s*(?:#.*)?$/.exec(line)
+    if (!entry) throw new Error(`cannot read front matter line: ${line}`)
+    const [, key, double, single, plain] = entry
+    if (double !== undefined) data[key!] = double.replace(/\\(["\\])/g, '$1')
+    else if (single !== undefined) data[key!] = single.replaceAll("''", "'")
+    else data[key!] = plain === 'true' ? true : plain === 'false' ? false : plain!
+  }
+  return { data, content: match[2]! }
+}
 
-        const { data, content } = matter(fileContents)
-
-        return {
-          id: slug,
-          slug,
-          title: data.title || 'Untitled',
-          excerpt: data.excerpt || '',
-          category: data.category || 'General',
-          publishedAt: data.publishedAt || new Date().toISOString().split('T')[0],
-          readTime: data.readTime || '5 min read',
-          featured: data.featured || false,
-          image: data.image,
-          content,
-        } as BlogPost
-      })
-      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-
-    return allPostsData
-  } catch (error) {
-    console.error('Error reading blog posts:', error)
-    return []
+export function parsePost(slug: string, source: string): BlogPost {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error('the file name becomes the URL: use lowercase letters, digits and single hyphens')
+  }
+  const { data, content } = parseFrontMatter(source)
+  const text = (key: string, fallback?: string): string => {
+    const value = data[key] ?? fallback
+    if (typeof value !== 'string' || value === '') throw new Error(`"${key}" is required`)
+    return value
+  }
+  const publishedAt = text('publishedAt')
+  const date = new Date(`${publishedAt}T00:00:00Z`)
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== publishedAt) {
+    throw new Error(`"publishedAt" must be a real YYYY-MM-DD date, not "${publishedAt}"`)
+  }
+  return {
+    slug,
+    title: text('title'),
+    excerpt: text('excerpt'),
+    category: text('category'),
+    publishedAt,
+    readTime: text('readTime', '5 min read'),
+    featured: data['featured'] === true,
+    ...(data['image'] !== undefined && { image: text('image') }),
+    content,
   }
 }
 
-export function getBlogPost(slug: string): BlogPost | null {
-  try {
-    const safeSlug = encodePathSegment(slug)
-    const fullPath = path.join(postsDirectory, `${safeSlug}.mdx`)
-    
-    if (!fs.existsSync(fullPath)) {
-      return null
-    }
-
-    const fileContents = fs.readFileSync(fullPath, 'utf8')
-    const { data, content } = matter(fileContents)
-
-    return {
-      id: slug,
-      slug,
-      title: data.title || 'Untitled',
-      excerpt: data.excerpt || '',
-      category: data.category || 'General',
-      publishedAt: data.publishedAt || new Date().toISOString().split('T')[0],
-      readTime: data.readTime || '5 min read',
-      featured: data.featured || false,
-      image: data.image,
-      content,
-    } as BlogPost
-  } catch (error) {
-    console.error(`Error reading blog post ${slug}:`, error)
-    return null
-  }
+/** Every published post, newest first. */
+export function getBlogPosts(directory = POSTS_DIR): BlogPost[] {
+  return fs
+    .readdirSync(directory)
+    .filter((file) => file.endsWith('.mdx'))
+    .map((file) => {
+      try {
+        return parsePost(path.basename(file, '.mdx'), fs.readFileSync(path.join(directory, file), 'utf8'))
+      } catch (error) {
+        throw new Error(`${file}: ${(error as Error).message}`, { cause: error })
+      }
+    })
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 }
 
-export function getBlogCategories(): string[] {
-  const posts = getBlogPosts()
-  const categories = ['All', ...new Set(posts.map(post => post.category))]
-  return categories
+/** M/D/YYYY. A publish date has no time zone, so it must not shift with one. */
+export function formatDate(publishedAt: string): string {
+  return new Date(publishedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })
 }
