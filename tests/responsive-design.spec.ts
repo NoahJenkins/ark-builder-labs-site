@@ -1,48 +1,20 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test'
 
-test.describe('Responsive Design', () => {
-  const viewports = [
-    { name: 'mobile', width: 375, height: 667 },
-    { name: 'tablet', width: 768, height: 1024 },
-    { name: 'desktop', width: 1200, height: 800 }
-  ];
+const PAGES = ['/', '/about', '/services', '/services/web-mobile', '/blog', '/blog/welcome-to-our-blog', '/contact']
 
-  const pages = [
-    { path: '/', name: 'Homepage' },
-    { path: '/about', name: 'About' },
-    { path: '/services', name: 'Services' },
-    { path: '/blog', name: 'Blog' },
-    { path: '/contact', name: 'Contact' }
-  ];
-
-  viewports.forEach(viewport => {
-    test(`${viewport.name} viewport renders all pages correctly`, async ({ page }) => {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height });
-
-      for (const testPage of pages) {
-        await page.goto(testPage.path, { waitUntil: 'domcontentloaded' });
-
-        const body = page.locator('body');
-        await expect(page.locator('header')).toBeVisible();
-        await expect(page.locator('main')).toBeVisible();
-
-        const bodyWidth = await body.evaluate((el) => el.scrollWidth);
-        const clientWidth = await body.evaluate((el) => el.clientWidth);
-        expect(bodyWidth).toBeLessThanOrEqual(Math.max(viewport.width + 50, clientWidth + 30));
-      }
-    });
-  });
-
-  test('mobile navigation menu works correctly', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-
-    const mobileNavTrigger = page.getByRole('button', { name: /toggle menu/i });
-    await expect(mobileNavTrigger).toBeVisible();
-
-    await mobileNavTrigger.click();
-    const mobileMenu = page.locator('[data-mobile-menu="true"]');
-    await expect(mobileMenu).toBeVisible();
-    await expect(mobileMenu.getByRole('link', { name: 'About' })).toBeVisible();
-  });
-});
+for (const [name, width, height] of [
+  ['mobile', 375, 667],
+  ['tablet', 768, 1024],
+  ['desktop', 1200, 800],
+] as const) {
+  test(`no page scrolls sideways on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    for (const path of PAGES) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' })
+      await expect(page.locator('header')).toBeVisible()
+      // Sections waiting to slide in sit off to the side, so measure once all have arrived.
+      await page.evaluate(() => document.querySelectorAll('.reveal, .stagger').forEach((element) => element.classList.add('in-view')))
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width)
+    }
+  })
+}

@@ -17,11 +17,6 @@ package-lock.json
 /test-results
 /playwright-report
 
-# next.js
-/.next/
-/.swc
-/out/
-
 # production
 /build
 
@@ -52,7 +47,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # Added by OnboardCopilot: IDE / editor files
 .vscode/*

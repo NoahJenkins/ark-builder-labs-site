@@ -18,15 +18,6 @@ updates:
     labels:
       - "dependencies"
       - "automated"
-    ignore:
-      # TypeScript 7 is blocked upstream, not by this repo. typescript-eslint
-      # 8.76.0 and eslint-config-next 16.5.3 declare peer typescript <6.1.0, and
-      # typescript-eslint throws on TS >=7 ("does not support TS 7.0"). pr-repair
-      # cannot fix a peer range, so a TS 7 PR only burns repair budget (#219).
-      # Remove this rule once typescript-eslint supports TS 7, tracked in
-      # https://github.com/typescript-eslint/typescript-eslint/issues/10940.
-      - dependency-name: "typescript"
-        versions: [">=7.0.0"]
     groups:
       npm-patch-minor:
         applies-to: "version-updates"

@@ -1,49 +1,43 @@
 # Project-Specific Guidelines for GitHub Copilot
 
 ## Project Overview
-- Primary language(s): TypeScript, JavaScript, MDX/Markdown
-- Framework(s): Next.js 16 (App Router), React 19
-- Architecture pattern: Next.js app-router web application with component-library organization and file-based MDX content
+- Primary language(s): TypeScript, CSS, Markdown
+- Framework(s): none. A Node script generates static HTML
+- Architecture pattern: static site generator plus one Vercel function; see `docs/adr/adr-0004-framework-free-site.md`
 
 ## Coding Standards
 
 ### Language & Framework Versions
-- Node.js: `22.x`
-- Next.js: `^16.3.0`
-- React / React DOM: `19.1.0`
-- TypeScript: `^5.9.3`
-- Tailwind CSS: `^4.2.1`
+- Node.js: `22.x`. TypeScript runs directly; Node strips the types
+- Do not add npm packages. The only ones are development tools: TypeScript, Playwright, `@types/node`
 
 ### Code Style
 Observed project patterns:
 - Naming conventions:
-  - Components: `PascalCase`
   - Utility/functions/variables: `camelCase`
-  - Route segments/files: Next.js conventions (`page.tsx`, `route.ts`)
+  - Files: `kebab-case`
 - File organization:
-  - App routes in `src/app/`
-  - Shared UI and page components in `src/components/`
+  - Pages in `src/pages/`, shared markup in `src/components/`
+  - Browser scripts in `src/client/`, styles in `src/styles/`
   - Utilities/config in `src/lib/`
+  - Contact endpoint in `api/contact.ts`
   - Unit tests in `src/__tests__/`, E2E tests in `tests/`
 - Import structure:
-  - Path alias `@/*` configured in `tsconfig.json`
+  - Relative paths with the `.ts` extension
 - Error handling patterns:
-  - API routes use structured `try/catch`, typed validation (`zod`), and explicit HTTP responses
-- Testing patterns:
-  - Jest with Testing Library for unit tests
-  - Playwright for E2E and responsive/browser coverage
+  - The build throws on anything it cannot render; the endpoint returns explicit HTTP responses
+- Output:
+  - Build HTML only with the `html` tagged template from `src/lib/html.ts`, which escapes values
 
 ### Testing Conventions
 - Test file naming:
-  - Unit: `*.test.ts` / `*.test.tsx` under `src/__tests__/`
+  - Unit: `*.test.ts` under `src/__tests__/`
   - E2E: `*.spec.ts` under `tests/`
 - Test framework:
-  - Unit: Jest (`next/jest` wrapper)
+  - Unit: Node's built-in test runner
   - E2E: Playwright
 - Coverage expectations:
   - Run targeted unit tests for changed areas; maintain no regressions in CI checks
-- Mocking approach:
-  - `jest.setup.js` provides mocks for `next/navigation`, `framer-motion`, browser APIs, and `fetch`
 
 ## Documentation Structure
 
@@ -82,8 +76,8 @@ Living project task tracker. Add major tasks as they arise, keep checkbox status
 
 ### 2. Secondary: First-Party Official Documentation
 Use first-party official sources when tool-based lookup is unavailable:
-- nextjs.org docs for Next.js
-- react.dev for React
+- nodejs.org for Node.js
+- developer.mozilla.org for HTML, CSS and browser APIs
 - typescriptlang.org for TypeScript
 - Official GitHub repositories and vendor-maintained docs
 
@@ -98,7 +92,7 @@ Use first-party official sources when tool-based lookup is unavailable:
 ### Critical Requirements
 - Never commit secrets, credentials, API keys, or tokens
 - Use environment variables for sensitive configuration
-- Validate and sanitize user input (use `zod` where applicable)
+- Validate and sanitize user input (see `validate` in `api/contact.ts`)
 - Keep dependencies current and audited
 - Preserve privacy-aware logging patterns in API routes
 
@@ -112,7 +106,7 @@ Use first-party official sources when tool-based lookup is unavailable:
 - Build command: `pnpm run build`
 - Test command: `pnpm test` and `pnpm run test:e2e`
 - Development server: `pnpm run dev`
-- Production build: Next.js build output, deployed via Vercel config in `vercel.json`
+- Production build: static files in `dist/`, deployed via Vercel config in `vercel.json`
 
 ## Documentation Update Policy (Automatic, No Prompt)
 

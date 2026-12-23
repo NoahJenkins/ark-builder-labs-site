@@ -1,26 +1,28 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test'
 
-test.describe('Theme Switching', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-  });
+const DARK_BACKGROUND = 'rgb(10, 22, 40)'
 
-  test('theme toggle persists across reloads @cross-browser', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('theme', 'light');
-    });
-    await page.reload();
-    const themeToggle = page.getByRole('button', { name: /toggle theme/i });
-    await expect(themeToggle).toBeVisible();
+test.describe('Theme', () => {
+  test('starts light, even when the system prefers dark', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass('light')
+  })
 
-    await themeToggle.click();
-    await expect
-      .poll(async () => page.evaluate(() => document.documentElement.classList.contains('dark')))
-      .toBe(true);
+  test('the choice survives a reload and applies to other pages', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('[data-weather] .animate-snowfall').first()).toBeAttached()
+    await page.getByRole('button', { name: 'Toggle theme' }).click()
+    await expect(page.locator('body')).toHaveCSS('background-color', DARK_BACKGROUND)
+    await expect(page.locator('[data-weather] .animate-rainfall').first()).toBeAttached()
+    await expect(page.locator('[data-weather] .animate-snowfall')).toHaveCount(0)
 
-    await page.reload();
-    await expect
-      .poll(async () => page.evaluate(() => localStorage.getItem('theme')))
-      .toBe('dark');
-  });
-});
+    await page.reload()
+    await expect(page.locator('body')).toHaveCSS('background-color', DARK_BACKGROUND)
+    await page.goto('/about')
+    await expect(page.locator('body')).toHaveCSS('background-color', DARK_BACKGROUND)
+
+    await page.getByRole('button', { name: 'Toggle theme' }).click()
+    await expect(page.locator('html')).toHaveClass('light')
+  })
+})

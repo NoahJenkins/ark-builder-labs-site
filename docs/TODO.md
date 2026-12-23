@@ -1,6 +1,6 @@
 # Project Task Tracker
 
-Last Updated: 2026-03-02
+Last Updated: 2026-12-23
 
 > Living document for major project tasks. Update status continuously during planning and implementation.
 
@@ -29,12 +29,18 @@ Last Updated: 2026-03-02
 - [x] Add targeted unit tests for security helpers
 - [x] Document architecture, decisions (ADRs), and implementation context
 
+## Framework-Free Rebuild
+- [x] Replace Next.js, React, Tailwind and Framer Motion with a Node build script and plain browser code
+- [x] Verify every page against the old site, pixel by pixel
+- [x] Record performance before and after (`docs/context/2026-12-23-framework-free-rebuild.md`)
+- [ ] Rename the `Jest Tests` check in `ci.yaml`, `pr-repair.json` and the branch protection rule together
+
 ## Blocked
 - [ ] # TODO: Decide whether to standardize on `pnpm` lockfile only and remove `package-lock.json` (dependency reproducibility policy)
 
 ## Follow-ups
 - [ ] Review allowlisted files and update types quarterly
-- [ ] Add regression tests when JSON-LD and RSS/XML sinks are introduced
+- [x] Add regression tests when JSON-LD and RSS/XML sinks are introduced
 - [ ] # TODO: Assign owners and due dates for ongoing security/dependency maintenance tasks
 
 ## Definition of Done

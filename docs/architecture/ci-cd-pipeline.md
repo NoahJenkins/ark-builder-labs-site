@@ -7,25 +7,25 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 
 ### 1) TypeScript & Lint
 - **Trigger conditions:** `push` to `main`, `pull_request` to `main`
-- **Actions performed:** Checkout, install pnpm + Node 22, install dependencies, run `pnpm exec tsc --noEmit`, run `pnpm lint`, and run the dependency automation policy contract
-- **Success criteria:** Type check, lint, and the workflow policy contract exit successfully
+- **Actions performed:** Checkout, install pnpm + Node 22, install dependencies, run `pnpm lint` (strict `tsc`)
+- **Success criteria:** The type check exits successfully
 - **Typical duration:** ~1-3 minutes
 
-### 2) Jest Tests
+### 2) Jest Tests (Node test runner)
 - **Trigger conditions:** Runs after `TypeScript & Lint` succeeds
-- **Actions performed:** Frozen install from the pnpm store cache + `pnpm test`; upload coverage artifact if present
-- **Success criteria:** Jest test suite passes
+- **Actions performed:** Frozen install from the pnpm store cache + `pnpm test`
+- **Success criteria:** Unit tests pass
 - **Typical duration:** ~1-4 minutes
 
 ### 3) Build Check
 - **Trigger conditions:** Runs after `TypeScript & Lint` succeeds
-- **Actions performed:** Next.js cache restore, dependency install, `pnpm run build`
-- **Success criteria:** Next.js production build completes without errors
+- **Actions performed:** Dependency install, `pnpm run build`
+- **Success criteria:** `scripts/build.ts` writes every page to `dist/`
 - **Typical duration:** ~2-6 minutes
 
 ### 4) Playwright Tests
 - **Trigger conditions:** Runs after `TypeScript & Lint` succeeds, in parallel with `Build Check`
-- **Actions performed:** Restore the pnpm store and exact Playwright browser cache, install system libraries under a 5-minute limit, download browsers only on a cache miss, run `pnpm run test:e2e`, upload failure artifacts
+- **Actions performed:** Restore the pnpm store and exact Playwright browser cache, install system libraries under a 5-minute limit, download browsers only on a cache miss, run `pnpm run test:e2e` (it builds and serves the site), upload failure artifacts
 - **Success criteria:** E2E suite passes across configured projects
 - **Typical duration:** ~4-12 minutes
 
@@ -58,7 +58,7 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 - **Production:**
 	- Trigger: Vercel Git integration on merge to `main` (outside GitHub Actions)
 	- URL: Configured in Vercel project settings
-	- Deployment method: Vercel build/deploy from repository
+	- Deployment method: Vercel runs the build command in `vercel.json`, serves `dist/`, and deploys `api/contact.ts` as a function. The site build skips the install step; Vercel still installs the development tools (six packages, about a second) before it compiles the function
 	- Rollback: Promote a previous successful Vercel deployment or revert the commit and redeploy
 
 ## Required Secrets & Environment Variables
@@ -67,12 +67,11 @@ Referenced in workflow files:
 
 Referenced by tooling/runtime in repository configuration:
 - `CI`
-- `NODE_ENV`
 
 ## Troubleshooting
 - **pnpm install failures:** Inspect the timed-out or failed step, lockfile consistency, and registry access before another run; preserve useful caches
-- **Dependabot security alerts remain open after dependency PRs merge:** Check whether `pnpm-lock.yaml` is still pinning vulnerable transitive versions; if so, add targeted `pnpm.overrides`, regenerate the lockfile, and re-run `pnpm audit`
-- **TypeScript/lint failures:** Run `pnpm exec tsc --noEmit` and `pnpm lint` locally before pushing
+- **Dependabot security alerts remain open after dependency PRs merge:** Check whether `pnpm-lock.yaml` is still pinning vulnerable transitive versions; if so, update the development tool that brings them in
+- **TypeScript/lint failures:** Run `pnpm lint` locally before pushing
 - **Playwright failures due to browser setup:** Check the separate system-library and browser-install steps; a browser cache hit does not replace Linux system libraries
 - **Dependabot auto-merge not enabled:** Check the `Dependabot auto-merge` run for the PR; confirm `allow_auto_merge` is enabled in repository settings
 - **Dependabot PRs stuck behind `main`:** `main` requires up-to-date branches; comment `@dependabot rebase` or let the daily pr-repair sweep update the branch
@@ -82,4 +81,3 @@ Referenced by tooling/runtime in repository configuration:
 - Keep Node and pnpm versions aligned with `package.json` and project tooling
 - Review required status checks whenever CI job names change
 - Review Dependabot allowlist and update rules as dependency management strategy evolves
-- Review `pnpm.overrides` when Dependabot security alerts are cleared or when upstream packages catch up, so temporary transitive pins do not become stale policy
