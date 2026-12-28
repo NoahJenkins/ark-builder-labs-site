@@ -53,6 +53,7 @@ Workflow: `.github/workflows/pr-repair.yml`; see `docs/pr-repair.md`. It runs on
 ## Production Deploys
 
 - Vercel's Git integration deploys every merge to `main`, outside GitHub Actions. It runs the build command in `vercel.json`, serves `dist/`, and deploys `api/contact.ts` as a function.
+- Other branches get a preview deployment, except `ci/**` and `dependabot/github_actions/**`. `git.deploymentEnabled` in `vercel.json` turns those off, because they cannot change the site; the pushed branch's own copy of the file is what counts. npm Dependabot branches keep their preview, because Vercel compiles the contact function with those tools.
 - To roll back, promote an earlier deployment in Vercel, or revert the commit.
 
 ## Administrator Bypass Policy

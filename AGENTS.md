@@ -36,3 +36,7 @@ general instruction to stop at a local change.
 
 A merge to `main` deploys the site to production on Vercel. This mode permits
 that deploy.
+
+Branches named `ci/**` and `dependabot/github_actions/**` get no Vercel preview,
+so do not wait for a Vercel check before you merge them. Use `ci/` only for a
+change that cannot alter the built site or the contact function.
