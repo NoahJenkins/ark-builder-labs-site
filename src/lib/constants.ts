@@ -58,24 +58,6 @@ export const SERVICES = [
   }
 ] as const
 
-export const PARTNERS = [
-  {
-    name: "Microsoft",
-    description: "Azure cloud solutions and enterprise development",
-    logo: "/assets/images/Microsoft_logo.svg.png"
-  },
-  {
-    name: "Vercel",
-    description: "Next.js hosting and edge computing",
-    logo: "/assets/images/logo-vercel.svg"
-  },
-  {
-    name: "Google",
-    description: "Gemini models powered by Google Cloud",
-    logo: "/assets/images/gcp.png"
-  }
-] as const
-
 export const NAVIGATION_ITEMS = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },

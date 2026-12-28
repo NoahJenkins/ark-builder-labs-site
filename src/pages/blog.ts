@@ -6,9 +6,8 @@ import { html, type Raw } from '../lib/html.ts'
 import { image } from '../lib/images.ts'
 import { renderMarkdown } from '../lib/markdown.ts'
 import type { Page } from '../lib/page.ts'
-import { encodePathSegment } from '../lib/security.ts'
 
-const postPath = (post: BlogPost) => `/blog/${encodePathSegment(post.slug)}`
+const postPath = (post: BlogPost) => `/blog/${encodeURIComponent(post.slug)}`
 
 function featuredPost(post: BlogPost): Raw {
   return html`
@@ -126,25 +125,21 @@ export function blogPostPage(post: BlogPost): Page {
         <section class="py-20 md:py-32 bg-gradient-to-br from-background via-muted/20 to-background">
           <div class="container mx-auto px-4">
             <div class="max-w-4xl mx-auto">
-              <div>
-                <a href="/blog" class="inline-flex items-center space-x-2 text-muted-foreground hover:text-primary transition-colors mb-8">${icon('ArrowLeft', 'h-4 w-4')}<span>Back to Blog</span></a>
-                ${badge(post.category, { className: 'mb-4 ml-4' })}
-                <h1 class="text-4xl md:text-6xl font-bold mb-6">${post.title}</h1>
-                <div class="flex items-center space-x-6 text-muted-foreground mb-8">
-                  <div class="flex items-center space-x-2">${icon('Calendar', 'h-5 w-5')}<span>${formatDate(post.publishedAt)}</span></div>
-                  <div class="flex items-center space-x-2">${icon('Clock', 'h-5 w-5')}<span>${post.readTime}</span></div>
-                </div>
-                <p class="text-lg md:text-xl text-muted-foreground">${post.excerpt}</p>
+              <a href="/blog" class="inline-flex items-center space-x-2 text-muted-foreground hover:text-primary transition-colors mb-8">${icon('ArrowLeft', 'h-4 w-4')}<span>Back to Blog</span></a>
+              ${badge(post.category, { className: 'mb-4 ml-4' })}
+              <h1 class="text-4xl md:text-6xl font-bold mb-6">${post.title}</h1>
+              <div class="flex items-center space-x-6 text-muted-foreground mb-8">
+                <div class="flex items-center space-x-2">${icon('Calendar', 'h-5 w-5')}<span>${formatDate(post.publishedAt)}</span></div>
+                <div class="flex items-center space-x-2">${icon('Clock', 'h-5 w-5')}<span>${post.readTime}</span></div>
               </div>
+              <p class="text-lg md:text-xl text-muted-foreground">${post.excerpt}</p>
             </div>
           </div>
         </section>
         <section class="py-20">
           <div class="container mx-auto px-4">
             <div class="max-w-4xl mx-auto">
-              <div>
-                <div class="max-w-none">${renderMarkdown(post.content)}</div>
-              </div>
+              ${renderMarkdown(post.content)}
             </div>
           </div>
         </section>

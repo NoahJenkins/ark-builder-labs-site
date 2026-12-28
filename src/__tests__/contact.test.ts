@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, mock, test } from 'node:test'
-import { OPTIONS, POST, validate } from '../../api/contact.ts'
+import { POST, validate } from '../../api/contact.ts'
 
 const VALID = { name: "Mary-Jane O'Neil", email: 'Mary@Example.com', company: 'Acme', service: 'web-mobile', message: 'Hello there' }
 
@@ -111,11 +111,4 @@ test('logs at most the first 100 characters of a message', async () => {
 
 test('unreadable JSON is an error, not a crash', async () => {
   assert.equal((await send('{')).status, 500)
-})
-
-test('preflight allows only our own origins', () => {
-  const allowed = (origin: string) =>
-    OPTIONS(new Request('http://localhost/api/contact', { method: 'OPTIONS', headers: { origin } })).headers.get('Access-Control-Allow-Origin')
-  assert.equal(allowed('https://www.arkbuilderlabs.com'), 'https://www.arkbuilderlabs.com')
-  assert.equal(allowed('https://evil.example'), '')
 })

@@ -1,6 +1,5 @@
 import { NAVIGATION_ITEMS, SERVICES, SITE_CONFIG } from '../lib/constants.ts'
 import { html, type Raw } from '../lib/html.ts'
-import { encodePathSegment } from '../lib/security.ts'
 import { icon } from './icons.ts'
 import { buttonClass, buttonLink } from './ui.ts'
 
@@ -73,7 +72,7 @@ export function footer(): Raw {
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div class="space-y-4">
             <div class="flex items-center space-x-2">
-              <div class="h-8 w-8 rounded-lg bg-linear-to-br from-primary to-accent flex items-center justify-center">
+              <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
                 <span class="text-white font-bold text-sm">A</span>
               </div>
               <span class="font-bold text-xl gradient-text">${SITE_CONFIG.name}</span>
@@ -93,7 +92,7 @@ export function footer(): Raw {
           <div class="space-y-4">
             <h3 class="font-semibold text-sm">Services</h3>
             <ul class="space-y-2">
-              ${SERVICES.map(({ id, title }) => html`<li><a href="/services/${encodePathSegment(id)}" class="${FOOTER_LINK}">${title}</a></li>`)}
+              ${SERVICES.map(({ id, title }) => html`<li><a href="/services/${encodeURIComponent(id)}" class="${FOOTER_LINK}">${title}</a></li>`)}
             </ul>
           </div>
           <div class="space-y-4">

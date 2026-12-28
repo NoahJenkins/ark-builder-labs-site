@@ -17,7 +17,6 @@ const ENV_FILE = path.join(ROOT, '.env.local')
 if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 
 const TYPES: Record<string, string> = {
-  '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.ico': 'image/x-icon',
   '.js': 'text/javascript; charset=utf-8',
@@ -30,6 +29,8 @@ const TYPES: Record<string, string> = {
 }
 
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')) as {
+  cleanUrls: boolean
+  trailingSlash: boolean
   rewrites: { source: string; destination: string }[]
 }
 
@@ -42,12 +43,11 @@ function findFile(pathname: string): string | undefined {
 }
 
 async function runContactFunction(request: http.IncomingMessage, url: URL): Promise<Response> {
-  const handler = { POST: contact.POST, OPTIONS: contact.OPTIONS }[request.method ?? '']
-  if (!handler) return new Response(null, { status: 405 })
+  if (request.method !== 'POST') return new Response(null, { status: 405 })
   const headers = new Headers()
   for (const [name, value] of Object.entries(request.headers)) if (value) headers.set(name, String(value))
-  const body = request.method === 'POST' ? (Readable.toWeb(request) as ReadableStream) : null
-  return handler(new Request(url, { method: request.method!, headers, body, duplex: 'half' } as RequestInit))
+  const body = Readable.toWeb(request) as ReadableStream
+  return contact.POST(new Request(url, { method: 'POST', headers, body, duplex: 'half' } as RequestInit))
 }
 
 const server = http.createServer(async (request, response) => {
@@ -60,7 +60,10 @@ const server = http.createServer(async (request, response) => {
       return
     }
     const pathname = decodeURIComponent(url.pathname)
-    const clean = pathname.replace(/(\/index)?\.html$/, '').replace(/(?<=.)\/+$/, '') || '/'
+    let clean = pathname
+    if (config.cleanUrls) clean = clean.replace(/(\/index)?\.html$/, '')
+    if (config.trailingSlash === false) clean = clean.replace(/(?<=.)\/+$/, '')
+    clean ||= '/'
     if (clean !== pathname && !pathname.startsWith('//')) {
       response.writeHead(308, { location: encodeURI(clean) + url.search }).end()
       return

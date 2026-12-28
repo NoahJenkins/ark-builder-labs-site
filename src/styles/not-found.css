@@ -9,7 +9,6 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 }
 .not-found h1 {
   display: inline-block;

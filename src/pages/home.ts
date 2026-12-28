@@ -3,7 +3,6 @@ import { CARD_BASE, badge, buttonLink, reveal, stagger } from '../components/ui.
 import { SERVICES, SITE_CONFIG } from '../lib/constants.ts'
 import { html, type Raw } from '../lib/html.ts'
 import type { Page } from '../lib/page.ts'
-import { encodePathSegment } from '../lib/security.ts'
 
 const HERO_STATS = [
   { value: '3+', label: 'Years Experience' },
@@ -30,13 +29,13 @@ function hero(): Raw {
       <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
       <div class="absolute inset-0 overflow-hidden">
         <div class="absolute w-full h-full animate-sweep-primary opacity-0">
-          <div class="absolute top-0 -left-1/4 w-1/2 h-full bg-gradient-to-r from-transparent via-primary/10 to-transparent transform -skew-x-12"></div>
+          <div class="absolute top-0 -left-1/4 w-1/2 h-full bg-gradient-to-r from-transparent via-primary/10 to-transparent -skew-x-12"></div>
         </div>
         <div class="absolute w-full h-full animate-sweep-secondary opacity-0">
-          <div class="absolute top-0 -right-1/4 w-1/2 h-full bg-gradient-to-r from-transparent via-accent/8 to-transparent transform skew-x-12"></div>
+          <div class="absolute top-0 -right-1/4 w-1/2 h-full bg-gradient-to-r from-transparent via-accent/8 to-transparent skew-x-12"></div>
         </div>
         <div class="absolute w-full h-full animate-sweep-tertiary opacity-0">
-          <div class="absolute top-0 -left-1/3 w-2/3 h-full bg-gradient-to-r from-transparent via-primary/6 to-transparent transform -skew-x-6"></div>
+          <div class="absolute top-0 -left-1/3 w-2/3 h-full bg-gradient-to-r from-transparent via-primary/6 to-transparent -skew-x-6"></div>
         </div>
         <div class="absolute inset-0">
           <div class="absolute top-1/4 left-1/4 w-2 h-2 rounded-full bg-primary/20 animate-float-1 opacity-0"></div>
@@ -48,36 +47,26 @@ function hero(): Raw {
       <div data-weather class="absolute inset-0 overflow-hidden pointer-events-none"></div>
       <div class="container mx-auto px-4 relative">
         <div class="max-w-4xl mx-auto text-center space-y-8">
-          <div>
-            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
-              <span class="gradient-text">Building Software</span>
-              <br>
-              <span class="text-foreground">for Every Season</span>
-            </h1>
+          <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
+            <span class="gradient-text">Building Software</span>
+            <br>
+            <span class="text-foreground">for Every Season</span>
+          </h1>
+          <blockquote class="text-sm md:text-base italic text-muted-foreground/80 max-w-xl mx-auto">
+            "Commit to the Lord whatever you do, and he will establish your plans."
+            <cite class="block text-xs mt-2 not-italic">— Proverbs 16:3</cite>
+          </blockquote>
+          <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">${SITE_CONFIG.mission}</p>
+          <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-6">
+            ${buttonLink('/contact', html`<span>Get a Quote</span>${icon('ArrowRight', 'h-4 w-4')}`, { size: 'lgText', className: 'space-x-2' })}
+            ${buttonLink('/services', html`${icon('Play', 'h-4 w-4')}<span>View Our Services</span>`, { variant: 'secondary', size: 'lgText', className: 'space-x-2' })}
           </div>
-          <div>
-            <blockquote class="text-sm md:text-base italic text-muted-foreground/80 max-w-xl mx-auto mb-6">
-              "Commit to the Lord whatever you do, and he will establish your plans."
-              <cite class="block text-xs mt-2 not-italic">— Proverbs 16:3</cite>
-            </blockquote>
-          </div>
-          <div>
-            <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">${SITE_CONFIG.mission}</p>
-          </div>
-          <div>
-            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-6">
-              ${buttonLink('/contact', html`<span>Get a Quote</span>${icon('ArrowRight', 'h-4 w-4')}`, { size: 'lgText', className: 'space-x-2' })}
-              ${buttonLink('/services', html`${icon('Play', 'h-4 w-4')}<span>View Our Services</span>`, { variant: 'secondary', size: 'lgText', className: 'space-x-2' })}
-            </div>
-          </div>
-          <div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-16">
-              ${HERO_STATS.map(({ value, label }) => html`
-                <div class="text-center">
-                  <div class="text-3xl md:text-4xl font-bold gradient-text">${value}</div>
-                  <div class="text-muted-foreground">${label}</div>
-                </div>`)}
-            </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-16">
+            ${HERO_STATS.map(({ value, label }) => html`
+              <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold gradient-text">${value}</div>
+                <div class="text-muted-foreground">${label}</div>
+              </div>`)}
           </div>
         </div>
       </div>
@@ -107,7 +96,7 @@ function serviceCard(service: (typeof SERVICES)[number]): Raw {
               </li>`)}
           </ul>
           ${buttonLink(
-            `/services/${encodePathSegment(service.id)}`,
+            `/services/${encodeURIComponent(service.id)}`,
             html`Learn More${icon('ArrowRight', 'h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform duration-200')}`,
             { variant: 'ghost', className: 'w-full group/btn mt-auto' },
           )}

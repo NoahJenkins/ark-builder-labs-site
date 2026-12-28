@@ -49,7 +49,7 @@ function field(name: string, label: string, control: Raw): Raw {
 }
 
 function status(name: string, tone: 'success' | 'destructive', message: string): Raw {
-  const box = tone === 'success' ? 'bg-success/10 border-success/20' : 'bg-destructive/10 border-destructive/20'
+  const box = tone === 'success' ? 'bg-success/10' : 'bg-destructive/10'
   const text = tone === 'success' ? 'text-success' : 'text-destructive'
   return html`
     <div data-status="${name}" class="flex items-center space-x-2 p-4 ${box} border rounded-lg" hidden>
@@ -139,7 +139,7 @@ export function contactPage(): Page {
                 </div>
                 <p class="text-lg text-muted-foreground mb-8">Prefer to talk? Book a free 30-minute consultation to discuss your project in detail.</p>
                 <div class="bg-card rounded-xl border overflow-hidden">
-                  <div class="cal-container w-full overflow-hidden"><div data-calendar="noahjenkins/consultation"></div></div>
+                  <div class="w-full overflow-hidden"><div data-calendar="noahjenkins/consultation"></div></div>
                 </div>
               `)}
             </div>

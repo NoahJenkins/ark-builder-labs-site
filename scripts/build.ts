@@ -6,8 +6,8 @@ import path from 'node:path'
 import { renderDocument } from '../src/components/document.ts'
 import { getBlogPosts } from '../src/lib/blog.ts'
 import { SERVICES, SITE_CONFIG } from '../src/lib/constants.ts'
+import { escapeHtml } from '../src/lib/html.ts'
 import type { Page } from '../src/lib/page.ts'
-import { escapeXml } from '../src/lib/security.ts'
 import { aboutPage } from '../src/pages/about.ts'
 import { blogPage, blogPostPage } from '../src/pages/blog.ts'
 import { contactPage } from '../src/pages/contact.ts'
@@ -90,7 +90,7 @@ function build(): void {
   const lastModified = new Map(posts.map((post) => [blogPostPage(post).path, `${post.publishedAt}T00:00:00.000Z`]))
   const urls = pages.map(({ path: page }) => {
     const date = lastModified.get(page)
-    const location = escapeXml(page === '/' ? SITE_CONFIG.url : SITE_CONFIG.url + page)
+    const location = escapeHtml(page === '/' ? SITE_CONFIG.url : SITE_CONFIG.url + page)
     return `<url>\n<loc>${location}</loc>\n${date ? `<lastmod>${date}</lastmod>\n` : ''}</url>\n`
   })
   write(

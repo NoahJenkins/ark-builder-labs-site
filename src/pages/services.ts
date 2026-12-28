@@ -4,7 +4,6 @@ import { CARD_BASE, CARD_LIFTED, badge, buttonLink, reveal, stagger } from '../c
 import { SERVICES } from '../lib/constants.ts'
 import { html, type Raw } from '../lib/html.ts'
 import type { Page } from '../lib/page.ts'
-import { encodePathSegment } from '../lib/security.ts'
 
 type Service = (typeof SERVICES)[number]
 
@@ -82,7 +81,7 @@ function serviceRow(service: Service, index: number): Raw {
           <div class="flex flex-wrap gap-2">${service.technologies.map((technology) => badge(technology, { variant: 'secondary' }))}</div>
         </div>
         <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
-          ${buttonLink(`/services/${encodePathSegment(service.id)}`, html`<span>Learn More</span>${icon('ArrowRight', 'h-4 w-4')}`, { className: 'space-x-2' })}
+          ${buttonLink(`/services/${encodeURIComponent(service.id)}`, html`<span>Learn More</span>${icon('ArrowRight', 'h-4 w-4')}`, { className: 'space-x-2' })}
           ${buttonLink('/contact', 'Get a Quote', { variant: 'secondary' })}
         </div>
       </div>
@@ -128,7 +127,7 @@ export function servicesPage(): Page {
 
 export function servicePage(service: Service): Page {
   return {
-    path: `/services/${encodePathSegment(service.id)}`,
+    path: `/services/${encodeURIComponent(service.id)}`,
     title: service.title,
     description: service.description,
     body: html`
