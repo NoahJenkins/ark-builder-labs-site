@@ -61,8 +61,15 @@ test('enforces length limits at the boundary', () => {
   }
 })
 
+test('accepts names from any language, however short', async () => {
+  for (const name of ['José Núñez', 'Zoë', 'Dr. Smith Jr.', 'D’Angelo', '李明', 'Иван']) {
+    assert.deepEqual(issues({ ...VALID, name }), [], name)
+  }
+  assert.equal((await send({ ...VALID, name: '李明', message: 'a'.repeat(1001) })).status, 200)
+})
+
 test('checks names, email addresses and spam markers', () => {
-  assert.deepEqual(issues({ ...VALID, name: 'Bob <b>' }), ['name: Name contains invalid characters'])
+  for (const name of ['Bob <b>', 'Bob\r\nBcc: x']) assert.deepEqual(issues({ ...VALID, name }), ['name: Name contains invalid characters'], name)
   for (const email of ['plain', 'a@b', 'a b@c.com', '.a@b.com', 'a..b@c.com', 'a@-b.com']) {
     assert.deepEqual(issues({ ...VALID, email }), ['email: Invalid email format'], email)
   }

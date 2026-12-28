@@ -15,7 +15,8 @@ interface Issue {
   message: string
 }
 
-const NAME = /^[a-zA-Z\s'-]+$/
+// Any script: only markup and control characters are refused.
+const NAME = /^[^<>\p{Cc}]+$/u
 const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/
 const SPAM = [/<script/i, /javascript:/i, /vbscript:/i, /onload\s*=/i, /onerror\s*=/i, /<iframe/i, /<object/i, /<embed/i]
 
@@ -117,9 +118,6 @@ export async function POST(request: Request): Promise<Response> {
 
     const submission = { ...result.data, email: result.data.email.toLowerCase() }
     const { message } = submission
-    if (message.length > 1000 && submission.name.length < 3) {
-      return reply(400, { error: 'Suspicious activity detected' })
-    }
 
     console.log('Contact form submission received:', {
       timestamp: new Date().toISOString(),
