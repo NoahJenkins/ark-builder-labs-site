@@ -146,7 +146,7 @@ jobs:
           . /etc/os-release
           printf 'release=%s%s\n' "$ID" "$VERSION_ID" >> "$GITHUB_OUTPUT"
 
-      # Restore only browser binaries. Linux system libraries are not cached.
+      # Restore only the headless browser, the one build the tests launch.
       # The exact lockfile key prevents stale browser versions after updates.
       - name: Cache Playwright browsers
         timeout-minutes: 2
@@ -154,11 +154,13 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.os-release.outputs.release }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.os-release.outputs.release }}-playwright-shell-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - name: Install Playwright chromium and system dependencies
+      # No --with-deps: the runner image ships Chrome, so the libraries that
+      # Chromium needs are there. The flag only added fonts through apt.
+      - name: Install Playwright headless chromium
         timeout-minutes: 5
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --only-shell chromium
 
       # playwright.config.ts builds the site and serves it.
       - name: Run Playwright tests
