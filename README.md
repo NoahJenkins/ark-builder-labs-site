@@ -75,6 +75,7 @@ Building needs Node only, so it works without `pnpm install`.
 - `pnpm run dev` - Serve the site and rebuild when a file changes
 - `pnpm run build` - Build the site into `dist/`
 - `pnpm run start` - Serve `dist/` the way Vercel does, contact endpoint included
+- `pnpm run compare` - List the built files that your branch changes, in under a second
 - `pnpm run lint` - Type-check everything with strict TypeScript
 - `pnpm test` - Run unit tests
 - `pnpm run test:e2e` - Run Playwright end-to-end tests in Chromium, as CI does

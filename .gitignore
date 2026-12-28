@@ -69,6 +69,7 @@ secrets.yml
 *.log
 logs/
 dist/
+/dist-before/
 
 # Added by OnboardCopilot: OS files
 Thumbs.db
