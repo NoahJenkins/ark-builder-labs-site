@@ -34,6 +34,10 @@ Finished work in this repository is a merged pull request. Use the `ship`
 skill in `.agents/skills/ship/` for every change. This rule replaces any
 general instruction to stop at a local change.
 
+Merge a pull request only after Codex is clean on its exact head. Codex does not
+start by itself here: comment `@codex review` after you open the pull request and
+after every push, fix what it finds, and only then queue the merge.
+
 A merge to `main` deploys the site to production on Vercel. This mode permits
 that deploy.
 
