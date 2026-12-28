@@ -49,6 +49,7 @@ jobs:
 
   # Branch protection requires this job by its old name. The tests run on
   # Node's own test runner now. To rename it, change the protection rule too.
+  # The tests and the build use Node only, so neither job installs packages.
   unit-tests:
     name: Jest Tests
     runs-on: ubuntu-latest
@@ -58,26 +59,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         
-      - name: Install pnpm
-        timeout-minutes: 3
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 10.33.0
-
       - name: Setup Node.js
         timeout-minutes: 3
         uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-          
-      - name: Install dependencies
-        timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
-        
+
       - name: Run unit tests
-        run: pnpm test
+        run: node --run test
 
   # Build verification
   build:
@@ -89,26 +78,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         
-      - name: Install pnpm
-        timeout-minutes: 3
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 10.33.0
-
       - name: Setup Node.js
         timeout-minutes: 3
         uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-          
-      - name: Install dependencies
-        timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
-        
+
       - name: Build site
-        run: pnpm run build
+        run: node --run build
 
   playwright-tests:
     name: Playwright Tests
@@ -146,7 +123,7 @@ jobs:
           . /etc/os-release
           printf 'release=%s%s\n' "$ID" "$VERSION_ID" >> "$GITHUB_OUTPUT"
 
-      # Restore only browser binaries. Linux system libraries are not cached.
+      # Restore only the headless browser, the one build the tests launch.
       # The exact lockfile key prevents stale browser versions after updates.
       - name: Cache Playwright browsers
         timeout-minutes: 2
@@ -154,11 +131,13 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.os-release.outputs.release }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.os-release.outputs.release }}-playwright-shell-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - name: Install Playwright chromium and system dependencies
+      # No --with-deps: the runner image ships Chrome, so the libraries that
+      # Chromium needs are there. The flag only added fonts through apt.
+      - name: Install Playwright headless chromium
         timeout-minutes: 5
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --only-shell chromium
 
       # playwright.config.ts builds the site and serves it.
       - name: Run Playwright tests
