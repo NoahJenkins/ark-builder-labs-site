@@ -13,13 +13,13 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 
 ### 2) Jest Tests (Node test runner)
 - **Trigger conditions:** Runs after `TypeScript & Lint` succeeds
-- **Actions performed:** Frozen install from the pnpm store cache + `pnpm test`
+- **Actions performed:** Checkout, install Node 22, run `node --run test` (no package install)
 - **Success criteria:** Unit tests pass
 - **Typical duration:** ~1-4 minutes
 
 ### 3) Build Check
 - **Trigger conditions:** Runs after `TypeScript & Lint` succeeds
-- **Actions performed:** Dependency install, `pnpm run build`
+- **Actions performed:** Checkout, install Node 22, run `node --run build` (no package install)
 - **Success criteria:** `scripts/build.ts` writes every page to `dist/`
 - **Typical duration:** ~2-6 minutes
 
@@ -44,7 +44,7 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 
 - TypeScript/lint and Jest jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes.
 - Each package, browser, or Linux system-library install stops after 5 minutes. Node/pnpm setup stops after 3 minutes; explicit cache operations stop after 2 minutes. An install failure fails the job; there is no fallback install or automatic retry.
-- Every job uses the existing pnpm store cache and a frozen lockfile with `--prefer-offline`. This reuses downloaded packages while preserving lockfile validation and required lifecycle scripts; `node_modules` is not cached.
+- The type-check and Playwright jobs use the pnpm store cache and a frozen lockfile with `--prefer-offline`. This reuses downloaded packages while preserving lockfile validation and required lifecycle scripts; `node_modules` is not cached.
 - Playwright browser binaries use an exact OS, architecture, and `pnpm-lock.yaml` cache key. A hit skips browser downloads. A miss installs and caches the configured browsers. Broad restore keys are prohibited because a different lockfile can require different browser builds.
 - CI installs no Linux system libraries; the runner image already has the ones Chromium needs.
 - New commits cancel superseded CI runs. A setup timeout requires investigation before another run; do not retry it automatically or increase the limit to obtain a green result.
