@@ -44,15 +44,16 @@ menu?.addEventListener('click', (event) => {
   if ((event.target as Element).closest('a, [data-menu-close]')) setMenu(false)
 })
 
-const THRESHOLD = 0.1
+// Waits until an element's edge is a tenth of the way up the screen. A share of
+// the element itself would never be reached by one many screens tall.
 const reveals = new IntersectionObserver(
   (entries) => {
-    for (const { isIntersecting, intersectionRatio, target } of entries) {
-      if (!isIntersecting || intersectionRatio < THRESHOLD) continue
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue
       target.classList.add('in-view')
       reveals.unobserve(target)
     }
   },
-  { threshold: THRESHOLD },
+  { rootMargin: '0px 0px -10%' },
 )
 for (const element of document.querySelectorAll('.reveal, .stagger')) reveals.observe(element)

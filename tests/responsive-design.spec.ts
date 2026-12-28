@@ -18,3 +18,10 @@ for (const [name, width, height] of [
     }
   })
 }
+
+test('a list many screens tall still appears on a landscape phone', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/services')
+  await page.getByRole('heading', { level: 2 }).first().scrollIntoViewIfNeeded()
+  await expect(page.locator('.stagger').first()).toHaveClass(/in-view/)
+})
