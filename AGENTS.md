@@ -9,7 +9,7 @@ This file provides guidance to agents when working with code in this repository.
 
 - Testing
   - Unit tests: `node --test src/__tests__/blog.test.ts` for one file, `pnpm test` for all.
-  - E2E: `pnpm run test:e2e tests/navigation.spec.ts`. Playwright builds the site and serves it on port 3000, or reuses a server that already runs there, which may be stale. Set `PORT` to be safe.
+  - E2E: `pnpm run test:e2e tests/navigation.spec.ts`. Playwright builds the site and serves it on port 3000, or reuses a server that already runs there, which may be stale. Set `PORT` to be safe. It runs Chromium only, like CI; use `pnpm run test:e2e:all` just for changes that browsers may treat differently.
 
 - Key non-obvious rules (avoid mistakes)
   - No npm packages in the site or its build. Development tools only: TypeScript, Playwright, `@types/node`. See [`docs/adr/adr-0004-framework-free-site.md`](docs/adr/adr-0004-framework-free-site.md:1).

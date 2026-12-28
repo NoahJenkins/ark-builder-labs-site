@@ -77,7 +77,8 @@ Building needs Node only, so it works without `pnpm install`.
 - `pnpm run start` - Serve `dist/` the way Vercel does, contact endpoint included
 - `pnpm run lint` - Type-check everything with strict TypeScript
 - `pnpm test` - Run unit tests
-- `pnpm run test:e2e` - Run Playwright end-to-end tests
+- `pnpm run test:e2e` - Run Playwright end-to-end tests in Chromium, as CI does
+- `pnpm run test:e2e:all` - Run them in Chromium, Firefox, WebKit and two phone profiles
 - `pnpm run test:e2e:ui` - Run Playwright with UI test runner
 - `pnpm run test:e2e:headed` - Run Playwright tests in headed browsers
 - `pnpm run test:e2e:report` - Open the last Playwright HTML report
@@ -85,7 +86,7 @@ Building needs Node only, so it works without `pnpm install`.
 ### Testing
 
 - **Unit tests** live in `src/__tests__/` and use Node's built-in test runner. Run one file with `node --test src/__tests__/blog.test.ts`.
-- **End-to-end tests (Playwright)** live in `tests/`. Playwright builds the site and serves it on `http://localhost:3000`, or uses a server that already runs there. Set `PORT` to use another port. Before the first run: `pnpm exec playwright install`.
+- **End-to-end tests (Playwright)** live in `tests/`. Playwright builds the site and serves it on `http://localhost:3000`, or uses a server that already runs there. Set `PORT` to use another port. Before the first run: `pnpm exec playwright install chromium`.
 
 ### CI and Branch Protection
 
