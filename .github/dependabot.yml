@@ -1,11 +1,12 @@
 version: 2
 updates:
+  # Version updates run monthly: each one costs CI, a CodeQL scan and a
+  # production deploy. Security updates ignore this schedule and still open at once.
   # Enable version updates for npm dependencies
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "09:00"
       timezone: "America/Chicago"
     open-pull-requests-limit: 10
@@ -35,8 +36,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "09:30"
       timezone: "America/Chicago"
     open-pull-requests-limit: 5
