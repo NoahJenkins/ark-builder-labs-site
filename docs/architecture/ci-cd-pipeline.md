@@ -25,7 +25,7 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 
 ### 4) Playwright Tests
 - **Trigger conditions:** Runs after `TypeScript & Lint` succeeds, in parallel with `Build Check`
-- **Actions performed:** Restore the pnpm store and exact Playwright browser cache, download the headless Chromium shell only on a cache miss, run `pnpm run test:e2e` (it builds and serves the site), upload failure artifacts
+- **Actions performed:** Install dependencies, restore the exact Playwright browser cache, download the headless Chromium shell only on a cache miss, run `pnpm run test:e2e` (it builds and serves the site), upload failure artifacts
 - **Success criteria:** E2E suite passes across configured projects
 - **Typical duration:** ~4-12 minutes
 
@@ -43,8 +43,8 @@ This repository uses GitHub Actions for continuous integration, quality checks, 
 ## CI Install Limits and Caches
 
 - TypeScript/lint and Jest jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes.
-- Each package, browser, or Linux system-library install stops after 5 minutes. Node/pnpm setup stops after 3 minutes; explicit cache operations stop after 2 minutes. An install failure fails the job; there is no fallback install or automatic retry.
-- The type-check and Playwright jobs use the pnpm store cache and a frozen lockfile with `--prefer-offline`. This reuses downloaded packages while preserving lockfile validation and required lifecycle scripts; `node_modules` is not cached.
+- Each package, browser, or Linux system-library install stops after 5 minutes. Node setup stops after 3 minutes; explicit cache operations stop after 2 minutes. An install failure fails the job; there is no fallback install or automatic retry.
+- The type-check and Playwright jobs enable pnpm through Corepack, at the version `package.json` pins, and install from a frozen lockfile without a package cache.
 - Playwright browser binaries use an exact OS, architecture, and `pnpm-lock.yaml` cache key. A hit skips browser downloads. A miss installs and caches the configured browsers. Broad restore keys are prohibited because a different lockfile can require different browser builds.
 - CI installs no Linux system libraries; the runner image already has the ones Chromium needs.
 - New commits cancel superseded CI runs. A setup timeout requires investigation before another run; do not retry it automatically or increase the limit to obtain a green result.
