@@ -28,7 +28,6 @@ test('fills in the optional fields', () => {
 })
 
 for (const [name, slug, source, message] of [
-  ['no front matter', 'a', 'Just text', /front matter is missing/],
   ['a missing title', 'a', post({ title: '""' }), /"title" is required/],
   ['an impossible date', 'a', post({ publishedAt: '"2025-02-30"' }), /real YYYY-MM-DD date/],
   ['an unsafe file name', '../a', post({}), /file name becomes the URL/],

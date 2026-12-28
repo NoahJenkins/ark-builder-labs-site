@@ -26,23 +26,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         
-      - name: Install pnpm
-        timeout-minutes: 3
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 10.33.0
-
       - name: Setup Node.js
         timeout-minutes: 3
         uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-          
+
+      # Corepack ships with Node 22 and reads the pnpm version from package.json.
+      # Six packages download faster than the pnpm action and its cache set up.
       - name: Install dependencies
         timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
         
       - name: Type-check
         run: pnpm lint
@@ -96,23 +92,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         
-      - name: Install pnpm
-        timeout-minutes: 3
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 10.33.0
-
       - name: Setup Node.js
         timeout-minutes: 3
         uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-            
+
+      # Corepack ships with Node 22 and reads the pnpm version from package.json.
+      # Six packages download faster than the pnpm action and its cache set up.
       - name: Install dependencies
         timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
 
       # Playwright downloads a different browser build per OS release, and
       # ubuntu-latest moves between releases, so the release is in the key.

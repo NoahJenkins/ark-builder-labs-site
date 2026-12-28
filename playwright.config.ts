@@ -32,7 +32,7 @@ export default defineConfig({
         ]),
   ],
   webServer: {
-    command: 'pnpm run build && pnpm run start',
+    command: 'node --run build && node --run start',
     url: `http://localhost:${port}`,
     reuseExistingServer: !isCI,
   },

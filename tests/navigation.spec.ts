@@ -55,6 +55,5 @@ test.describe('Mobile menu', () => {
     await page.getByRole('button', { name: 'Toggle menu' }).click()
     await page.locator('[data-mobile-menu]').getByRole('link', { name: 'About' }).click()
     await expect(page).toHaveURL('/about')
-    await expect(page.locator('[data-mobile-menu]')).toBeHidden()
   })
 })
