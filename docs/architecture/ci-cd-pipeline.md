@@ -74,7 +74,6 @@ Referenced by tooling/runtime in repository configuration:
 - **TypeScript/lint failures:** Run `pnpm lint` locally before pushing
 - **Playwright failures due to browser setup:** Check the browser-install step. If the browser fails to launch over a missing system library, the runner image changed; add `--with-deps` to that step
 - **Dependabot auto-merge not enabled:** Check the `Dependabot auto-merge` run for the PR; confirm `allow_auto_merge` is enabled in repository settings
-- **Dependabot PRs stuck behind `main`:** `main` requires up-to-date branches; comment `@dependabot rebase` or let the daily pr-repair sweep update the branch
 
 ## Maintenance
 - Update workflow action versions periodically (e.g., `actions/checkout`, `actions/setup-node`)

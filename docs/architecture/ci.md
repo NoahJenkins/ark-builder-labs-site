@@ -12,7 +12,7 @@ Main branch protection requires these exact GitHub Actions job names from `.gith
 
 `Jest Tests` runs the unit tests with Node's own test runner. Jest is gone; the name stays because the protection rule matches it exactly. Rename both together.
 
-Branch protection requires strict current-base checks. Dependabot native auto-merge therefore waits until all four checks pass against the current `main` branch.
+Branch protection does not require a pull request to be up to date with `main`. Native auto-merge waits until all four checks pass on the pull request, which can be behind `main`.
 
 ## CI Install Limits and Caches
 
