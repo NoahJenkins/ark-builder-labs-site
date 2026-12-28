@@ -4,11 +4,6 @@ name: PR repair
 # below). Policy: .github/pr-repair.json on main. It reuses the controller App
 # (dependabot-controller environment) and AI_GATEWAY_API_KEY
 # (dependabot-dispatch environment); each job receives only its own credential.
-# Minor and patch Dependabot PRs stay on dependabot-auto-merge.yml. Semver-major
-# npm updates are in scope here: repair when CI fails, and merge a green major
-# once PR_REPAIR_ENABLED is true (merge.originals is "major"). Plan may also
-# receive DEPENDABOT_AUTOMERGE_TOKEN; v1.6.0 treats that token as optional, so
-# an empty value does not fail the job. One daily sweep covers stale PRs.
 # See docs/pr-repair.md.
 on:
   workflow_run:
@@ -46,7 +41,6 @@ jobs:
   # Reports whether the inference key exists without giving it to plan. Without
   # it, plan reserves nothing and marks failing PRs missing-configuration on
   # their pr-repair check, instead of burning repair attempts on a failing infer.
-  # Runs only when plan runs (failed Dependabot CI, pr-repair branches, daily).
   preflight:
     if: >-
       github.event_name != 'pull_request'

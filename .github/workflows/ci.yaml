@@ -6,12 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
-# Cancel in-progress workflows on new push
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Restrict GITHUB_TOKEN permissions to least privilege
 permissions:
   contents: read
 
@@ -64,7 +62,6 @@ jobs:
       - name: Run unit tests
         run: node --run test
 
-  # Build verification
   build:
     name: Build Check
     runs-on: ubuntu-latest

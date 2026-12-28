@@ -2,23 +2,18 @@ version: 2
 updates:
   # Version updates run monthly: each one costs CI, a CodeQL scan and a
   # production deploy. Security updates ignore this schedule and still open at once.
-  # Enable version updates for npm dependencies
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "monthly"
       time: "09:00"
       timezone: "America/Chicago"
-    open-pull-requests-limit: 10
     cooldown:
       default-days: 3
       semver-major-days: 7
     commit-message:
       prefix: "deps"
       include: "scope"
-    labels:
-      - "dependencies"
-      - "automated"
     groups:
       npm-patch-minor:
         applies-to: "version-updates"
@@ -32,20 +27,15 @@ updates:
         patterns:
           - "*"
 
-  # Enable version updates for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
       time: "09:30"
       timezone: "America/Chicago"
-    open-pull-requests-limit: 5
     commit-message:
       prefix: "ci"
       include: "scope"
-    labels:
-      - "github-actions"
-      - "automated"
     groups:
       github-actions-patch-minor:
         applies-to: "version-updates"
