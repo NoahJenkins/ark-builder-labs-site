@@ -19,12 +19,21 @@ const BULLET = /^[-*+]\s+(.*)$/
 const NUMBERED = /^\d+[.)]\s+(.*)$/
 const QUOTE = /^>\s?(.*)$/
 const UNSUPPORTED: readonly [RegExp, string][] = [
-  [/^\|/, 'tables'],
-  [/^<|^(import|export)\s/, 'HTML and components'],
+  [/^\||^\s*:?-+:?\s*\|[\s|:-]*$/, 'tables'],
+  [/^</, 'HTML and components'],
   [/^\s+([-*+]|\d+[.)])\s/, 'nested lists'],
   [/^(\s*[-*_]){3,}\s*$/, 'horizontal rules'],
+]
+/** Ordinary text when it continues a paragraph. */
+const UNSUPPORTED_AT_START: readonly [RegExp, string][] = [
+  [/^(import|export)\s/, 'HTML and components'],
   [/^( {4}|\t)/, 'indented code (use a ``` fence)'],
 ]
+
+function refuse(text: string, patterns: readonly [RegExp, string][]): void {
+  const problem = patterns.find(([pattern]) => pattern.test(text))
+  if (problem) throw new Error(`Unsupported Markdown (${problem[1]}) in "${text.trim()}"`)
+}
 
 function safeUrl(url: string): string {
   if (/^(https?:|mailto:|\/|#)/i.test(url)) return url
@@ -63,7 +72,9 @@ export function renderMarkdown(source: string): Raw {
       const item = pattern.exec(line())
       if (item) items.push(item[1] ?? '')
       else if (/^\s+\S/.test(line()) && !UNSUPPORTED[2]![0].test(line())) items[items.length - 1] += `\n${line().trim()}`
-      else break
+      else if (line().trim() === '' && pattern.test(lines.slice(at).find((next) => next.trim() !== '') ?? '')) {
+        // Blank lines may separate the items of one list.
+      } else break
       at++
     }
     return items.map((item) => html`<li class="mb-1">${inline(item)}</li>`)
@@ -75,15 +86,16 @@ export function renderMarkdown(source: string): Raw {
       at++
       continue
     }
-    const problem = UNSUPPORTED.find(([pattern]) => pattern.test(text))
-    if (problem) throw new Error(`Unsupported Markdown (${problem[1]}) in "${text.trim()}"`)
+    refuse(text, [...UNSUPPORTED, ...UNSUPPORTED_AT_START])
 
     const heading = HEADING.exec(text)
     const fence = FENCE.exec(text)
     if (heading) {
       const level = heading[1]!.length
       const className = HEADINGS[level]
-      blocks.push(html`${raw(`<h${level}${className ? ` class="${className}"` : ''}>`)}${inline(heading[2] ?? '')}${raw(`</h${level}>`)}`)
+      // The post title is the page's only h1.
+      const tag = `h${Math.max(level, 2)}`
+      blocks.push(html`${raw(`<${tag}${className ? ` class="${className}"` : ''}>`)}${inline(heading[2] ?? '')}${raw(`</${tag}>`)}`)
       at++
     } else if (fence) {
       const end = lines.findIndex((candidate, index) => index > at && /^```\s*$/.test(candidate))
@@ -105,6 +117,7 @@ export function renderMarkdown(source: string): Raw {
     } else {
       const paragraph: string[] = []
       do {
+        refuse(line(), UNSUPPORTED)
         paragraph.push(line().trim())
         at++
       } while (at < lines.length && !startsBlock(line()))

@@ -9,6 +9,22 @@ test.describe('Theme', () => {
     await expect(page.locator('html')).toHaveClass('light')
   })
 
+  for (const system of ['light', 'dark'] as const) {
+    test(`the toggle icon and the 404 page follow the site, not a ${system} system`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: system })
+      await page.goto('/no-such-page')
+      const [sun, moon] = await page.getByRole('button', { name: 'Toggle theme' }).locator('svg').all()
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(sun!).toHaveCSS('scale', '1')
+      await expect(moon!).toHaveCSS('scale', '0')
+
+      await page.getByRole('button', { name: 'Toggle theme' }).click()
+      await expect(page.locator('body')).toHaveCSS('background-color', DARK_BACKGROUND)
+      await expect(sun!).toHaveCSS('scale', '0')
+      await expect(moon!).toHaveCSS('scale', '1')
+    })
+  }
+
   test('the choice survives a reload and applies to other pages', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('[data-weather] .animate-snowfall').first()).toBeAttached()

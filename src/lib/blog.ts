@@ -19,14 +19,14 @@ const POSTS_DIR = path.join(import.meta.dirname, '../../content/blog')
 
 type FrontMatter = Record<string, string | boolean>
 
-/** Reads `key: value` front matter. Values are quoted text, plain text, or true/false. */
+/** Reads `key: value` front matter. Values are quoted text, plain text, or true/false. A comment needs a space on both sides of its #. */
 export function parseFrontMatter(source: string): { data: FrontMatter; content: string } {
   const match = /^---\r?\n(.*?)\r?\n---\r?\n?(.*)$/s.exec(source)
   if (!match) throw new Error('front matter is missing: the file must start with a "---" block')
   const data: FrontMatter = {}
   for (const line of match[1]!.split(/\r?\n/)) {
     if (/^\s*(#.*)?$/.test(line)) continue
-    const entry = /^(\w+):\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^"'#]*?))\s*(?:#.*)?$/.exec(line)
+    const entry = /^(\w+):\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^"']*?))(?:\s+#(?:\s.*)?)?\s*$/.exec(line)
     if (!entry) throw new Error(`cannot read front matter line: ${line}`)
     const [, key, double, single, plain] = entry
     if (double !== undefined) data[key!] = double.replace(/\\(["\\])/g, '$1')

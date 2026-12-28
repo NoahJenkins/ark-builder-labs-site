@@ -55,7 +55,7 @@ export function mobileMenu(): Raw {
         <div class="mobile-menu-divider pt-6 border-t">${buttonLink('/contact', 'Get Started', { className: 'w-full' })}</div>
         <div class="mobile-menu-social pt-4">
           <p class="text-sm mb-2">Connect with us</p>
-          <div class="flex space-x-4">
+          <div class="flex flex-wrap gap-4">
             ${Object.entries(SITE_CONFIG.social).map(([platform, url]) => html`<a href="${url}" class="transition-colors capitalize">${platform}</a>`)}
           </div>
         </div>

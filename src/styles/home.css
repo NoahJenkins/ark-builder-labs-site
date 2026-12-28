@@ -211,9 +211,13 @@
 }
 
 @media (max-width: 768px) {
-  .animate-sweep-primary,
-  .animate-sweep-secondary,
+  .animate-sweep-primary {
+    animation-duration: 8s;
+  }
+  .animate-sweep-secondary {
+    animation-duration: 12s;
+  }
   .animate-sweep-tertiary {
-    animation-duration: 8s, 12s, 16s;
+    animation-duration: 16s;
   }
 }

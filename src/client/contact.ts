@@ -1,11 +1,14 @@
 // Contact page: form checks and sending, and the Cal.com booking calendar.
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
+// The same pattern as in api/contact.ts.
+const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/
+
 const RULES: Record<string, (value: string) => string | undefined> = {
   name: (value) => (value ? undefined : 'Name is required'),
   email: (value) => {
     if (!value) return 'Email is required'
-    return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value) ? undefined : 'Invalid email address'
+    return EMAIL.test(value) ? undefined : 'Invalid email address'
   },
   service: (value) => (value ? undefined : 'Please select a service'),
   message: (value) => (value ? undefined : 'Message is required'),
@@ -18,7 +21,7 @@ function setUpForm(form: HTMLFormElement): void {
 
   /** Shows or clears the message under a field. Returns true when it is valid. */
   function check(control: Control): boolean {
-    const message = RULES[control.name]!(control.value)
+    const message = RULES[control.name]!(control.value.trim())
     const id = `${control.name}-error`
     let note = document.getElementById(id)
     if (message) {
@@ -63,6 +66,8 @@ function setUpForm(form: HTMLFormElement): void {
       return 'error'
     }
   }
+
+  button.disabled = false
 
   // After the first attempt, each edit re-checks its own field.
   form.addEventListener('input', (event) => {

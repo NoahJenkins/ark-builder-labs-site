@@ -19,11 +19,12 @@ test.describe('Blog', () => {
     const total = await posts.count()
 
     // Relabel one post so there is something to hide, whatever is published.
+    const category = (await posts.first().getAttribute('data-category'))!
     await posts.first().evaluate((post) => post.setAttribute('data-category', 'Other'))
-    const general = page.getByRole('button', { name: 'General' })
-    await general.click()
-    await expect(general).toHaveAttribute('aria-pressed', 'true')
-    await expect(visible).toHaveCount(total - 1)
+    const button = page.getByRole('button', { name: category, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(visible).toHaveCount(await page.locator(`[data-category="${category}"]`).count())
 
     await page.getByRole('button', { name: 'All' }).click()
     await expect(visible).toHaveCount(total)

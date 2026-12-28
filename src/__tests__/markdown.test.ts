@@ -8,8 +8,12 @@ const render = (source: string) => String(renderMarkdown(source)).replace(/ clas
 test('renders each supported block', () => {
   assert.equal(
     render('# One\n## Two\ntext\nmore\n\n- a\n- b\n\n1. x\n2. y\n\n> quoted'),
-    '<h1>One</h1><h2>Two</h2><p>text\nmore</p><ul><li>a</li><li>b</li></ul><ol><li>x</li><li>y</li></ol><blockquote><p>quoted</p></blockquote>',
+    '<h2>One</h2><h2>Two</h2><p>text\nmore</p><ul><li>a</li><li>b</li></ul><ol><li>x</li><li>y</li></ol><blockquote><p>quoted</p></blockquote>',
   )
+})
+
+test('keeps one list when blank lines separate its items', () => {
+  assert.equal(render('1. a\n\n2. b\n\ntext'), '<ol><li>a</li><li>b</li></ol><p>text</p>')
 })
 
 test('renders inline formatting', () => {
@@ -36,6 +40,11 @@ for (const [name, source] of Object.entries({
   component: '<Image src="/a.png" />',
   import: 'import x from "y"',
   'nested list': '- a\n  - b',
+  'table right after text': 'Intro:\n| a | b |\n|---|---|',
+  'table without outer pipes': 'a | b\n--|--\n1 | 2',
+  'nested list right after text': 'Intro:\n  - nested',
+  'rule right after text': 'Intro\n---',
+  'HTML right after text': 'Intro\n<div>x</div>',
   'open fence': '```\nnever closed',
   'script link': '[x](javascript:alert(1))',
 })) {

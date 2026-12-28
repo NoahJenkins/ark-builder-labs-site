@@ -20,6 +20,12 @@ test('reads quoted, plain and boolean front matter, and ignores comments', () =>
   assert.equal(parsed.content.trim(), 'Body')
 })
 
+test('keeps a # that is part of a plain value', () => {
+  const parsed = parsePost('my-post', post({ title: 'C# tips', excerpt: 'Issue #12 fixed # a note' }))
+  assert.equal(parsed.title, 'C# tips')
+  assert.equal(parsed.excerpt, 'Issue #12 fixed')
+})
+
 test('fills in the optional fields', () => {
   const parsed = parsePost('my-post', post({}))
   assert.equal(parsed.readTime, '5 min read')

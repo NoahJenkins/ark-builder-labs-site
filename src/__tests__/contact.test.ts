@@ -46,6 +46,7 @@ test('requires every field except company', () => {
   assert.deepEqual(issues({}).length, 4)
   assert.deepEqual(issues({ ...VALID, company: undefined }), [])
   assert.deepEqual(issues({ ...VALID, company: '' }), [])
+  assert.equal(issues({ name: ' ', email: ' ', service: ' ', message: ' \n' }).length, 4)
 })
 
 test('rejects input that is not a flat object of strings', () => {
@@ -73,6 +74,7 @@ test('checks names, email addresses and spam markers', () => {
   for (const email of ['plain', 'a@b', 'a b@c.com', '.a@b.com', 'a..b@c.com', 'a@-b.com']) {
     assert.deepEqual(issues({ ...VALID, email }), ['email: Invalid email format'], email)
   }
+  assert.deepEqual(issues({ ...VALID, message: 'JavaScript: we need help with React' }), [])
   for (const message of ['<SCRIPT>', 'x JavaScript:y', 'onerror = 1', '<iframe src=x>']) {
     assert.deepEqual(issues({ ...VALID, message }), ['message: Message contains invalid content'], message)
   }
@@ -86,6 +88,8 @@ test('invalid submissions are refused and never forwarded', async () => {
 })
 
 test('allows three submissions per address, then answers 429', async () => {
+  // A mistake does not use up a try.
+  for (let i = 0; i < 4; i++) assert.equal((await send({ ...VALID, email: 'nope' }, '192.0.2.1')).status, 400)
   const statuses = []
   for (let i = 0; i < 4; i++) statuses.push((await send(VALID, '192.0.2.1')).status)
   assert.deepEqual(statuses, [200, 200, 200, 429])
@@ -109,6 +113,6 @@ test('logs at most the first 100 characters of a message', async () => {
   assert.doesNotMatch(logged, /SECRET/)
 })
 
-test('unreadable JSON is an error, not a crash', async () => {
-  assert.equal((await send('{')).status, 500)
+test('unreadable JSON is refused as a bad request', async () => {
+  assert.equal((await send('{')).status, 400)
 })

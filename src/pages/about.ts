@@ -41,7 +41,7 @@ export function aboutPage(): Page {
                   <h2 class="text-3xl md:text-4xl font-bold mb-8">Our Story</h2>
                   <p class="text-muted-foreground leading-relaxed">
                     In the same way that Noah was faithful with the creation of the Ark as directed by God,
-                    Ark Builder Labs was founded on the principal of being faithful with the projects we have
+                    Ark Builder Labs was founded on the principle of being faithful with the projects we have
                     been given to steward, creating reliable, enduring software solutions that help businesses
                     navigate the ever-changing digital landscape.
                   </p>

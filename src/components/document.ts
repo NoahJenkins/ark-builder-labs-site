@@ -4,7 +4,7 @@ import type { Page } from '../lib/page.ts'
 import { footer, header, mobileMenu } from './layout.ts'
 
 const CARD_IMAGE = '/opengraph-image.png'
-const PRELOADED_FONTS = ['inter-v21-latin', 'poppins-v24-latin-700']
+const PRELOADED_FONTS = ['inter-v21-latin', 'poppins-v24-latin-600']
 
 /** Same path as Vercel Web Analytics gives this project. It avoids ad-block lists. */
 const ANALYTICS = '/c20b9bc376c054bf'
@@ -66,7 +66,7 @@ export function renderDocument(page: Page, assets: Assets): string {
         ${assets.analytics && html`<script defer src="${ANALYTICS}/script.js" data-view-endpoint="${ANALYTICS}/view" data-event-endpoint="${ANALYTICS}/event" data-session-endpoint="${ANALYTICS}/session"></script>`}
       </head>
       <body class="min-h-screen bg-background font-sans antialiased">
-        <div class="relative flex min-h-screen flex-col">
+        <div data-page class="relative flex min-h-screen flex-col">
           ${header(page.path)}
           <main class="flex-1">${page.body}</main>
           ${footer()}

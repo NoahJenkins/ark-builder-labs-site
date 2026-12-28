@@ -51,6 +51,25 @@ test.describe('Mobile menu', () => {
     }
   })
 
+  test('takes the keyboard focus, and gives it back on Escape', async ({ page }) => {
+    const toggle = page.getByRole('button', { name: 'Toggle menu' })
+    await toggle.click()
+    await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.locator('header :focus')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-mobile-menu]')).toBeHidden()
+    await expect(toggle).toBeFocused()
+  })
+
+  test('every link can be reached on a landscape phone', async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 })
+    await page.getByRole('button', { name: 'Toggle menu' }).click()
+    const last = page.locator('[data-mobile-menu]').getByRole('link').last()
+    await last.scrollIntoViewIfNeeded()
+    await expect(last).toBeInViewport({ ratio: 1 })
+  })
+
   test('its links navigate', async ({ page }) => {
     await page.getByRole('button', { name: 'Toggle menu' }).click()
     await page.locator('[data-mobile-menu]').getByRole('link', { name: 'About' }).click()

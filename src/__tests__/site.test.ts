@@ -49,7 +49,7 @@ test('every page has one title, one heading, a description and its own canonical
   const canonicals = new Set<string>()
   for (const [file, page] of pages) {
     assert.equal(matches(page, /<title>([^<]+)<\/title>/g).length, 1, file)
-    assert.equal(matches(page, /(<h1[ >])/g).length, file.startsWith('blog/') ? 2 : 1, file)
+    assert.equal(matches(page, /(<h1[ >])/g).length, 1, file)
     assert.equal(matches(page, /<meta name="description" content="([^"]+)"/g).length, 1, file)
     if (file === '404.html') {
       assert.match(page, /<meta name="robots" content="noindex">/)
