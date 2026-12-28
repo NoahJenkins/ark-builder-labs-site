@@ -208,11 +208,6 @@ Measurements before and after the framework was removed:
 4. Test thoroughly
 5. Submit a pull request
 
-Contribution templates:
-- Pull Request Template: `.github/PULL_REQUEST_TEMPLATE.md`
-- Bug Report Template: `.github/ISSUE_TEMPLATE/bug_report.md`
-- Feature Request Template: `.github/ISSUE_TEMPLATE/feature_request.md`
-
 ## License
 
 No `LICENSE` file is currently present in the repository. Add one to define project usage and contribution terms.
