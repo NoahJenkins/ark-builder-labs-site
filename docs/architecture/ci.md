@@ -27,6 +27,7 @@ Branch protection requires strict current-base checks. Dependabot native auto-me
 
 Configuration: `.github/dependabot.yml`
 
+- Version updates run once a month for both ecosystems. Security updates ignore the schedule and open as soon as Dependabot has a fix.
 - `npm-patch-minor` groups all npm patch and minor version updates.
 - `npm-security` groups npm security updates with `applies-to: security-updates`.
 - `github-actions-patch-minor` groups all GitHub Actions patch and minor version updates.
