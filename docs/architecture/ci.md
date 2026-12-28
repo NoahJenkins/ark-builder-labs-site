@@ -20,7 +20,7 @@ Branch protection requires strict current-base checks. Dependabot native auto-me
 - Each package, browser, or Linux system-library install stops after 5 minutes. Node/pnpm setup stops after 3 minutes; explicit cache operations stop after 2 minutes. An install failure fails the job; there is no fallback install or automatic retry.
 - Every job uses the existing pnpm store cache and a frozen lockfile with `--prefer-offline`. This reuses downloaded packages while preserving lockfile validation and required lifecycle scripts; `node_modules` is not cached.
 - Playwright browser binaries use an exact OS, architecture, OS release (from `/etc/os-release`), and `pnpm-lock.yaml` cache key; `ubuntu-latest` moves between releases, and each release needs its own browser builds. A hit skips browser downloads. A miss installs and caches chromium, the only browser CI uses. Playwright builds the site and serves it with `scripts/serve.ts`. Broad restore keys are prohibited because a different lockfile can require different browser builds.
-- Linux system libraries are not part of the browser cache. They install on both cache hits and misses under the same 5-minute limit.
+- CI installs no Linux system libraries. The runner image ships Chrome, so the libraries Chromium needs are already there. If a new image drops one, the browser fails to launch and names the missing library; add `--with-deps` back to the install step then.
 - New commits cancel superseded CI runs. A setup timeout requires investigation before another run; do not retry it automatically or increase the limit to obtain a green result.
 
 ## Dependabot Update Grouping
