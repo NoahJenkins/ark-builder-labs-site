@@ -17,7 +17,7 @@ This file provides guidance to agents when working with code in this repository.
   - Node runs the TypeScript files directly by stripping types: import with the `.ts` extension, and use no enums, namespaces or parameter properties.
   - Build HTML only with the `html` template tag in [`src/lib/html.ts`](src/lib/html.ts:1). It escapes every value. `raw()` skips that, so give it only trusted markup.
   - Tailwind is gone. [`src/styles/utilities.css`](src/styles/utilities.css:1) holds only the utility classes in use, so a new class name does nothing until you add its rule.
-  - `* { border-color }` in [`src/styles/base.css`](src/styles/base.css:1) beats border color utilities on purpose; the design depends on it.
+  - `* { border-color }` in [`src/styles/site.css`](src/styles/site.css:1) beats border color utilities on purpose; the design depends on it.
   - `space-y-*` skips the last child, so a hidden sibling still shifts the layout. Create such elements in the browser script instead.
   - Scroll reveals: use `reveal()` / `stagger()` from [`src/components/ui.ts`](src/components/ui.ts:1). Easing curve: `cubic-bezier(0.25, 0.25, 0.25, 0.75)`.
   - `api/contact.ts` must stay self-contained, and must log only the first 100 chars of the message for privacy. Do not remove that behavior.

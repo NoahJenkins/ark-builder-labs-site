@@ -16,6 +16,7 @@ Amended
 
 - 2026-03-31: Codified repository automation settings, added behind-branch refresh, and covered merged-PR trigger gaps.
 - 2026-08-24: Consolidated routine and security updates, removed direct maintainer routing, and reduced the refresh schedule to a daily fallback.
+- 2026-11-15: The changed-file allowlist, auto-approval, tracked repository settings and behind-branch refresh described below are gone. `docs/architecture/ci.md` describes what runs now.
 
 ## Context
 
@@ -98,29 +99,8 @@ Native squash auto-merge remains the merge authority. Routine, security, and eli
 - **ALT-003**: **Description**: Auto-merge all Dependabot PRs without any gates.
 - **ALT-004**: **Rejection Reason**: Risk profile too high without ecosystem and file scope constraints.
 
-## Implementation Notes
-
-- **IMP-001**: Implemented in `.github/workflows/dependabot-auto-merge.yml`.
-- **IMP-002**: Uses `dependabot/fetch-metadata` plus changed-file allowlist validation.
-- **IMP-003**: Uses GitHub native auto-merge with `SQUASH` method.
-- **IMP-004**: Repository settings are tracked in `.github/repository-settings/`.
-- **IMP-005**: `scripts/apply-repository-settings.sh` applies and verifies repo-level automation settings, including the admin-only workflow approval permission.
-- **IMP-006**: `.github/workflows/dependabot-behind-refresh.yml` refreshes auto-merge-enabled Dependabot PRs when they fall behind `main`.
-- **IMP-006A**: The refresh workflow listens to both `push` on `main` and merged `pull_request_target` events for `main` so it still runs when an auto-merge does not emit a follow-on push workflow run.
-- **IMP-007**: `.github/workflows/repository-settings-health.yml` re-applies and verifies tracked settings when `REPO_ADMIN_TOKEN` is available, and otherwise exits with an explicit notice instead of creating permanent false-negative failures.
-- **IMP-008**: `.github/dependabot.yml` defines separate catch-all groups for routine patch/minor updates and security updates in both supported ecosystems.
-- **IMP-009**: The auto-merge and refresh jobs each have `timeout-minutes: 5`; the refresh fallback runs daily at `23 20 * * *`.
-- **IMP-010**: Local policy tests cover grouped routine updates, grouped security updates, eligible majors, failed updates, disallowed files, behind-branch refresh, and exact required check names. Future Dependabot-generated group shapes and hosted behind-branch recovery remain to be proved after merge.
-
 ## References
 
 - **REF-001**: `.github/workflows/dependabot-auto-merge.yml`
 - **REF-002**: `docs/architecture/ci.md`
-- **REF-003**: `.github/repository-settings/repository.json`
-- **REF-004**: `.github/repository-settings/workflow-permissions.json`
-- **REF-005**: `.github/dependabot.yml`
-- **REF-006**: `docs/context/2026-08-24-dependabot-grouping-and-refresh-tuning.md`
-
-## Bounded recovery implementation (2026-10-20)
-
-The [controller setup](../dependabot-controller-setup.md) retains all-semver eligibility and adds current-head/base CI, an App-bound gate, independent OpenCode review, bounded repair/retry/refresh and a production failure latch. The prior auto-approval and behind-refresh jobs are replaced by one serialized controller. Activation is pending dedicated credentials, protected environments, live protection and a hosted canary.
+- **REF-003**: `.github/dependabot.yml`
