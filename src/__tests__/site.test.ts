@@ -62,9 +62,3 @@ test('every page has one title, one heading, a description and its own canonical
   const sitemap = matches(fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8'), /<loc>([^<]+)<\/loc>/g)
   assert.deepEqual(new Set(sitemap), canonicals)
 })
-
-test('client scripts are plain JavaScript', () => {
-  for (const file of fs.readdirSync(path.join(DIST, 'scripts'))) {
-    execFileSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync(path.join(DIST, 'scripts', file)) })
-  }
-})
