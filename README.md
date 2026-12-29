@@ -63,9 +63,9 @@ definitions. The reasons are in
 
 ### Available Scripts
 
-- `pnpm run dev` - Serve the site at `http://localhost:3000` and rebuild when a file changes
+- `pnpm run dev` - Serve the site at `http://localhost:3000` and rebuild when a file changes. Set `PORT` to use another port
 - `pnpm run build` - Build the site into `dist/`. Needs Node only, no `pnpm install`
-- `pnpm run start` - Serve `dist/` the way Vercel does, contact endpoint included
+- `pnpm run start` - Serve `dist/` the way Vercel does, contact endpoint included. Uses the same port as `dev`
 - `pnpm run compare` - List the built files that your branch changes, in under a second
 - `pnpm run lint` - Type-check everything with strict TypeScript
 - `pnpm test` - Run unit tests
@@ -76,7 +76,7 @@ definitions. The reasons are in
 ### Testing
 
 - **Unit tests** live in `src/__tests__/` and use Node's built-in test runner. Run one file with `node --test src/__tests__/blog.test.ts`.
-- **End-to-end tests (Playwright)** live in `tests/`. Playwright builds the site and serves it on `http://localhost:3000`, or uses a server that already runs there. Set `PORT` to use another port. Before the first run: `pnpm exec playwright install chromium`. For every browser, run `pnpm exec playwright install` first; add `--project=firefox` to `test:e2e:all` for just one.
+- **End-to-end tests (Playwright)** live in `tests/`. Playwright builds the site and serves it on a free port that the system chooses. It never uses a server that already runs and ignores `PORT`, so several checkouts can run the tests at the same time. Before the first run: `pnpm exec playwright install chromium`. For every browser, run `pnpm exec playwright install` first; add `--project=firefox` to `test:e2e:all` for just one.
 
 ### CI
 

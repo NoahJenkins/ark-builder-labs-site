@@ -3,14 +3,14 @@
 This file provides guidance to agents when working with code in this repository.
 
 - Build / run
-  - Dev server: pnpm run dev
+  - Dev server: pnpm run dev (port 3000, or `PORT`)
   - Build: pnpm run build (writes `dist/`; needs Node only, no install)
   - Lint: pnpm run lint (strict `tsc`)
 
 - Testing
   - What a change does to the site: `pnpm run compare` builds this checkout and its merge base with `origin/main`, then lists the built files that differ, and the pages that use a changed image or font. It takes under a second and needs no install. Run it before any browser comparison: open only the pages it names, and none if the site is identical. It does not cover `api/` or `vercel.json`.
   - Unit tests: `node --test src/__tests__/blog.test.ts` for one file, `pnpm test` for all.
-  - E2E: `pnpm run test:e2e tests/navigation.spec.ts`. Playwright builds the site and serves it on port 3000, or reuses a server that already runs there, which may be stale. Set `PORT` to be safe. It runs Chromium only, like CI; use `pnpm run test:e2e:all` just for changes that browsers may treat differently.
+  - E2E: `pnpm run test:e2e tests/navigation.spec.ts`. Playwright builds the site and serves it on a free port that the system chooses, never on a server that already runs, so no `PORT` is needed and checkouts can test at the same time. It runs Chromium only, like CI; use `pnpm run test:e2e:all` just for changes that browsers may treat differently.
 
 - Key non-obvious rules (avoid mistakes)
   - No npm packages in the site or its build. Development tools only: TypeScript, Playwright, `@types/node`. See [`docs/adr/adr-0004-framework-free-site.md`](docs/adr/adr-0004-framework-free-site.md:1).

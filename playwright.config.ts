@@ -2,7 +2,6 @@ import { defineConfig, devices } from '@playwright/test'
 
 const isCI = Boolean(process.env['CI'])
 const allBrowsers = process.env['ALL_BROWSERS'] === '1'
-const port = process.env['PORT'] ?? '3000'
 
 export default defineConfig({
   testDir: './tests',
@@ -14,7 +13,8 @@ export default defineConfig({
   reporter: isCI ? 'github' : [['html', { open: 'never' }]],
   timeout: 60_000,
   use: {
-    baseURL: `http://localhost:${port}`,
+    // Playwright sets SITE_PORT when the server starts. See webServer.wait.
+    baseURL: `http://localhost:${process.env['SITE_PORT']}`,
     trace: 'on-first-retry',
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
@@ -33,7 +33,9 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node --run build && node --run start',
-    url: `http://localhost:${port}`,
-    reuseExistingServer: !isCI,
+    // Port 0 lets the system choose a free port, so the tests always use the site they built,
+    // and two checkouts can test at the same time.
+    env: { PORT: '0' },
+    wait: { stdout: /Serving http:\/\/localhost:(?<site_port>\d+)/ },
   },
 })
