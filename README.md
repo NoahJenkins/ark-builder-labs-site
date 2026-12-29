@@ -23,6 +23,8 @@ definitions. The reasons are in
   pages use. A class that is not in there does nothing, so add it first.
 - **Blog posts** are Markdown files in `content/blog/`, read by `src/lib/markdown.ts`.
 - **The contact form** posts to `api/contact.ts`, a Vercel function.
+- **Shared markup** (header, footer, icons, buttons) is in `src/components/`. Files in
+  `public/` are served as they are.
 
 ## 📋 Pages & Features
 
@@ -49,9 +51,7 @@ definitions. The reasons are in
 - **Body Font**: Inter (content)
 - **Code Font**: JetBrains Mono (technical content)
 
-## 🚀 Getting Started
-
-## Quick Start
+## 🚀 Quick Start
 
 ### Prerequisites
 - Node.js 22.x
@@ -60,20 +60,11 @@ definitions. The reasons are in
 ### Installation
 1. Clone the repository
 2. Install dependencies: `pnpm install`
-3. `.env.example` is intentionally not present because this repo does not include a root `.env` file; use `.env.local` for local configuration
-
-### Running Locally
-Development server: `pnpm run dev`
-Application runs at: `http://localhost:3000`
-
-### Building
-Production build: `pnpm run build`, then `pnpm run start` to serve it.
-Building needs Node only, so it works without `pnpm install`.
 
 ### Available Scripts
 
-- `pnpm run dev` - Serve the site and rebuild when a file changes
-- `pnpm run build` - Build the site into `dist/`
+- `pnpm run dev` - Serve the site at `http://localhost:3000` and rebuild when a file changes
+- `pnpm run build` - Build the site into `dist/`. Needs Node only, no `pnpm install`
 - `pnpm run start` - Serve `dist/` the way Vercel does, contact endpoint included
 - `pnpm run compare` - List the built files that your branch changes, in under a second
 - `pnpm run lint` - Type-check everything with strict TypeScript
@@ -81,42 +72,15 @@ Building needs Node only, so it works without `pnpm install`.
 - `pnpm run test:e2e` - Run Playwright end-to-end tests in Chromium, as CI does
 - `pnpm run test:e2e:all` - Run them in Chromium, Firefox, WebKit and two phone profiles
 - `pnpm run test:e2e:ui` - Run Playwright with UI test runner
-- `pnpm run test:e2e:headed` - Run Playwright tests in headed browsers
-- `pnpm run test:e2e:report` - Open the last Playwright HTML report
 
 ### Testing
 
 - **Unit tests** live in `src/__tests__/` and use Node's built-in test runner. Run one file with `node --test src/__tests__/blog.test.ts`.
-- **End-to-end tests (Playwright)** live in `tests/`. Playwright builds the site and serves it on `http://localhost:3000`, or uses a server that already runs there. Set `PORT` to use another port. Before the first run: `pnpm exec playwright install chromium`.
+- **End-to-end tests (Playwright)** live in `tests/`. Playwright builds the site and serves it on `http://localhost:3000`, or uses a server that already runs there. Set `PORT` to use another port. Before the first run: `pnpm exec playwright install chromium`. For every browser, run `pnpm exec playwright install` first; add `--project=firefox` to `test:e2e:all` for just one.
 
-### CI and Branch Protection
+### CI
 
-- CI required checks for `main`: `TypeScript & Lint`, `Jest Tests`, `Build Check`, `Playwright Tests`.
-- Dependabot native auto-merge is enabled by `.github/workflows/dependabot-auto-merge.yml`; failed Dependabot CI is repaired by `.github/workflows/pr-repair.yml`.
-- `Jest Tests` keeps its old name because branch protection requires it. It runs `pnpm test`.
-- Branch protection on `main` is a one-time repository setting (not managed by workflows).
-- Architecture details and policy notes: `docs/architecture/ci.md`.
-
-## 📁 Project Structure
-
-```
-ark-builder-labs-site/
-├── api/contact.ts          # Contact form endpoint (Vercel function)
-├── content/blog/           # Blog posts (Markdown) and a writing guide
-├── public/                 # Files served as they are: images, fonts, favicon
-├── scripts/
-│   ├── build.ts            # Generates dist/
-│   └── serve.ts            # Local server (`dev` and `start`)
-├── src/
-│   ├── client/             # Scripts that run in the browser
-│   ├── components/         # Header, footer, icons, buttons, page shell
-│   ├── lib/                # HTML templates, Markdown, blog, images, site config
-│   ├── pages/              # One file per page or page type
-│   ├── styles/             # CSS
-│   └── __tests__/          # Unit tests
-├── tests/                  # Playwright end-to-end tests
-└── vercel.json             # Build, rewrites and cache headers
-```
+The required checks, Dependabot and deploys are described in [`docs/architecture/ci.md`](./docs/architecture/ci.md).
 
 ## 🔧 Configuration
 
@@ -133,13 +97,12 @@ FORMSPREE_DEPLOY_KEY=your-formspree-deploy-key
 Notes:
 - The contact endpoint checks its input, applies basic rate limiting, and logs only a 100‑char message preview for privacy.
 - `pnpm run start` and `pnpm run dev` read `.env.local`.
-- Variables such as `NEXT_PUBLIC_SITE_URL`, `CONTACT_EMAIL`, `CALCOM_LINK`, and `NEXT_PUBLIC_USE_FORMSPREE` are not currently used by the code.
 
 ### Customization
 - **Site Configuration**: Update `src/lib/constants.ts` for company info, services, and navigation
-- **Styling**: Change the color scheme in `src/styles/base.css`
-- **Animations**: Change motion effects in `src/styles/site.css`
-- **Blog Content**: Add/edit posts in `content/blog/` (see content/blog/README.md for guide)
+- **Styling**: Change the color scheme in `src/styles/site.css`
+- **Animations**: Change motion effects in `src/styles/site.css` and, for the homepage, `src/styles/home.css`
+- **Blog Content**: Add/edit posts in `content/blog/` (see the [writing guide](./content/blog/README.md))
 
 ## Documentation
 
@@ -148,20 +111,7 @@ Notes:
 - [Planning & Research Notes](./docs/context/)
 - [Project Task Tracker](./docs/TODO.md)
 
-## 📝 Content Management
-
-Posts are `.mdx` files in `content/blog/`: front matter, then Markdown. The
-[writing guide](./content/blog/README.md) lists the front matter fields and the Markdown that is
-supported. The build stops with an error when a post uses anything else.
-
 ## 📱 Integration Setup
-
-### Contact Form
-Server-side submission to Formspree is already implemented in `api/contact.ts`.
-
-1. Set `NEXT_PUBLIC_FORMSPREE_ENDPOINT` in `.env.local` (required)
-2. Optionally set `FORMSPREE_DEPLOY_KEY` for authenticated submissions
-3. The endpoint checks its input, rate-limits requests, and logs only the first 100 chars of the message
 
 ### Calendar Integration
 The Cal.com embed is set up in `src/pages/contact.ts` and `src/client/contact.ts`. It loads from Cal.com when the visitor scrolls near it.
@@ -173,11 +123,6 @@ The Cal.com embed is set up in `src/pages/contact.ts` and `src/client/contact.ts
 
 ## 🚀 Deployment
 
-### Prerequisites
-- GitHub repository with your code
-- Environment variables configured
-- Production-ready content
-
 ### Vercel (Recommended)
 1. Push code to GitHub repository
 2. Import repository on [Vercel](https://vercel.com)
@@ -187,18 +132,6 @@ The Cal.com embed is set up in `src/pages/contact.ts` and `src/client/contact.ts
 ### Other Platforms
 `dist/` is plain files, so any static host can serve it. `api/contact.ts` exports a standard
 `POST(request: Request)` function, and the rewrites in `vercel.json` need an equivalent.
-
-### Build Verification
-Before deploying, ensure your build works locally:
-```bash
-pnpm run build
-pnpm run start
-```
-
-## 📈 Performance
-
-Measurements before and after the framework was removed:
-[2026-12-23 performance notes](./docs/context/2026-12-23-framework-free-rebuild.md).
 
 ## 🤝 Contributing
 

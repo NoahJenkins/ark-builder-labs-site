@@ -1,10 +1,10 @@
 # CI and Branch Protection Architecture
 
-Last updated: 2026-12-23
+Last updated: 2026-12-28
 
 ## CI Required Checks
 
-Main branch protection requires these exact GitHub Actions job names from `.github/workflows/ci.yaml`:
+Main branch protection, set in GitHub and not by a workflow, requires these exact GitHub Actions job names from `.github/workflows/ci.yaml`:
 - `TypeScript & Lint`
 - `Jest Tests`
 - `Build Check`
@@ -33,9 +33,8 @@ Configuration: `.github/dependabot.yml`
 - `github-actions-patch-minor` groups all GitHub Actions patch and minor version updates.
 - `github-actions-security` groups GitHub Actions security updates with `applies-to: security-updates`.
 - Major version updates remain standalone.
-- No Dependabot reviewer, assignee, or ignore rule is configured. TypeScript 7 was held for typescript-eslint, which is no longer used.
-
-Security grouping changes pull request packaging. It does not add an ignore rule or routine schedule gate for urgent fixes.
+- No Dependabot reviewer, assignee, or ignore rule is configured.
+- If a security alert stays open after its pull request merges, check whether `pnpm-lock.yaml` still pins the old version, and update the development tool that brings it in.
 
 ## Dependabot Auto-Merge Flow
 
@@ -51,6 +50,12 @@ Workflow: `.github/workflows/dependabot-auto-merge.yml` (event-driven, no pollin
 
 Workflow: `.github/workflows/pr-repair.yml`; see `docs/pr-repair.md`. It runs only for failed CI on `dependabot/**` and `pr-repair/**` branches, plus one daily sweep.
 
+## Production Deploys
+
+- Vercel's Git integration deploys every merge to `main`, outside GitHub Actions. It runs the build command in `vercel.json`, serves `dist/`, and deploys `api/contact.ts` as a function.
+- Other branches get a preview deployment, except `ci/**` and `dependabot/github_actions/**`. `git.deploymentEnabled` in `vercel.json` turns those off, because they cannot change the site; the pushed branch's own copy of the file is what counts. npm Dependabot branches keep their preview, because Vercel compiles the contact function with those tools.
+- To roll back, promote an earlier deployment in Vercel, or revert the commit.
+
 ## Administrator Bypass Policy
 
-`enforce_admins` is intentionally set to `false` to preserve administrator direct push workflow while retaining required checks and review requirements for standard contribution paths.
+`enforce_admins` is intentionally set to `false` to preserve administrator direct push workflow while retaining required checks for everyone else. No approving review is required.

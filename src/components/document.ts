@@ -3,7 +3,6 @@ import { html, raw, type Raw } from '../lib/html.ts'
 import type { Page } from '../lib/page.ts'
 import { footer, header, mobileMenu } from './layout.ts'
 
-const KEYWORDS = ['web development', 'mobile development', 'cloud engineering', 'AI consulting', 'React', 'Next.js', 'Azure', 'AWS']
 const CARD_IMAGE = '/opengraph-image.png'
 const PRELOADED_FONTS = ['inter-v21-latin', 'poppins-v24-latin-700']
 
@@ -32,9 +31,6 @@ export function metadata(page: Page): Raw {
   const image = absolute(page.image ?? CARD_IMAGE)
   return html`
     ${basics}
-    <meta name="author" content="${SITE_CONFIG.name}">
-    <meta name="keywords" content="${KEYWORDS.join(',')}">
-    <meta name="creator" content="${SITE_CONFIG.name}">
     <meta name="robots" content="index, follow">
     <meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" href="${url}">
@@ -46,10 +42,7 @@ export function metadata(page: Page): Raw {
     <meta property="og:image" content="${image}">
     ${page.image === undefined && html`<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${SITE_CONFIG.name}">`}
     <meta property="og:type" content="${page.type ?? 'website'}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${title}">
-    <meta name="twitter:description" content="${page.description}">
-    <meta name="twitter:image" content="${image}">`
+    <meta name="twitter:card" content="summary_large_image">`
 }
 
 /** Lets the browser fetch a page as soon as its link is hovered or pressed. */

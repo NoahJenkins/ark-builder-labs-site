@@ -49,15 +49,3 @@ Set `enforce_admins: false` in `main` branch protection to keep administrator by
 
 - **ALT-003**: **Description**: Rely only on social process.
 - **ALT-004**: **Rejection Reason**: Insufficient quality and governance controls.
-
-## Implementation Notes
-
-- **IMP-001**: Policy captured in `.github/branch-protection/main.json`.
-- **IMP-002**: Apply/verify automation in `scripts/apply-branch-protection.sh` and `.github/workflows/branch-protection.yml`.
-- **IMP-003**: Verification checks `enforce_admins.enabled == false` via GitHub API.
-
-## References
-
-- **REF-001**: `.github/branch-protection/main.json`
-- **REF-002**: `scripts/apply-branch-protection.sh`
-- **REF-003**: `.github/workflows/branch-protection.yml`

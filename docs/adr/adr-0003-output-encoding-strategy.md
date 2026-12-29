@@ -1,6 +1,6 @@
 ---
 title: "ADR-0003: Standardized Output Encoding Strategy"
-status: "Accepted"
+status: "Amended"
 date: "2026-03-02"
 authors: "Maintainer"
 tags: ["architecture", "decision", "security", "xss"]
@@ -12,7 +12,9 @@ superseded_by: ""
 
 ## Status
 
-Accepted
+Amended
+
+- 2026-12-28: Removed `src/lib/security.ts`. The `html` tag in `src/lib/html.ts` now escapes every HTML value. URL path segments use the built-in `encodeURIComponent`, and the sitemap uses `escapeHtml`. No page writes JSON-LD; one that does must escape `<` in it.
 
 ## Context
 
@@ -52,14 +54,3 @@ Apply encoding at sink sites instead of broad global sanitization.
 
 - **ALT-003**: **Description**: Inline ad-hoc escaping where needed.
 - **ALT-004**: **Rejection Reason**: Increases inconsistency and maintenance risk.
-
-## Implementation Notes
-
-- **IMP-001**: Helpers implemented in `src/lib/security.ts`.
-- **IMP-002**: Dynamic blog/service link segments now encode path components at sink sites.
-- **IMP-003**: Unit tests added in `src/__tests__/lib/security.test.ts`.
-
-## References
-
-- **REF-001**: `src/lib/security.ts`
-- **REF-002**: `src/__tests__/lib/security.test.ts`

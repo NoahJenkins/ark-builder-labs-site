@@ -138,31 +138,9 @@ export async function POST(request: Request): Promise<Response> {
       return reply(502, { error: 'We could not deliver your message. Please try again or email us directly.' })
     }
 
-    return reply(200, {
-      success: true,
-      message: 'Thank you for your inquiry! We will get back to you within 24 hours.',
-      timestamp: new Date().toISOString(),
-    })
+    return reply(200, { success: true })
   } catch (error) {
     console.error('Contact form error:', error)
     return reply(500, { error: 'Internal server error' })
   }
-}
-
-const ALLOWED_ORIGINS = ['https://arkbuilderlabs.com', 'https://www.arkbuilderlabs.com']
-
-/** Browser CORS preflight. */
-export function OPTIONS(request: Request): Response {
-  const origin = request.headers.get('origin') ?? ''
-  return new Response(null, {
-    status: 200,
-    headers: {
-      ...SECURITY_HEADERS,
-      'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : '',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      'Access-Control-Max-Age': '86400',
-      'Access-Control-Allow-Credentials': 'false',
-    },
-  })
 }

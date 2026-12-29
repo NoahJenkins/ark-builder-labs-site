@@ -37,7 +37,7 @@ export function aboutPage(): Page {
           <div class="container mx-auto px-4">
             <div class="max-w-4xl mx-auto">
               ${reveal(html`
-                <div class="max-w-none text-center mb-16">
+                <div class="text-center mb-16">
                   <h2 class="text-3xl md:text-4xl font-bold mb-8">Our Story</h2>
                   <p class="text-muted-foreground leading-relaxed">
                     In the same way that Noah was faithful with the creation of the Ark as directed by God,

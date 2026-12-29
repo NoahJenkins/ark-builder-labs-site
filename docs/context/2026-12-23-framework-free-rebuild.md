@@ -66,7 +66,7 @@ updates continue as before; they were 27 of 164 Dependabot commits.
 - Moving between pages is a full page load now. Browsers that support speculation rules fetch the next page early, so it stays quick there. Other browsers ask the server first.
 - Each page carries its own copy of the CSS, about 9 KB compressed. That removes a request on the first page and repeats the bytes on later ones.
 - Images need smaller copies made by hand. See the [blog guide](../../content/blog/README.md).
-- Markdown tables and React components in posts are not supported. The archived post `ai-integration-practical-guide` uses a table and needs an edit before it can be published.
+- Markdown tables and React components in posts are not supported.
 
 ## How Sameness Was Checked
 

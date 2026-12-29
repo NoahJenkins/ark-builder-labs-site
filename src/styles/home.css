@@ -4,7 +4,6 @@
   background-size: 20px 20px;
 }
 
-/* Swiping Animation Keyframes */
 @keyframes sweep-primary {
   0% {
     transform: translateX(-150%) rotate(15deg);
@@ -56,7 +55,6 @@
   }
 }
 
-/* Floating Particle Animations */
 @keyframes float-1 {
   0%, 100% {
     transform: translateY(0px) translateX(0px);
@@ -101,7 +99,6 @@
   }
 }
 
-/* Animation Classes */
 .animate-sweep-primary {
   animation: sweep-primary 12s ease-in-out infinite;
 }
@@ -130,7 +127,6 @@
   animation: float-4 7s ease-in-out infinite 3s;
 }
 
-/* Weather Animation Keyframes */
 @keyframes snowfall {
   0% {
     transform: translateY(-10px) translateX(0px);
@@ -198,7 +194,6 @@
   }
 }
 
-/* Weather Animation Classes */
 .animate-snowfall {
   animation: snowfall linear infinite;
 }
@@ -215,28 +210,10 @@
   animation: lightning-2 ease-in-out infinite;
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .animate-sweep-primary,
   .animate-sweep-secondary,
   .animate-sweep-tertiary {
     animation-duration: 8s, 12s, 16s;
   }
-}
-
-/* Performance optimizations */
-.animate-sweep-primary,
-.animate-sweep-secondary,
-.animate-sweep-tertiary,
-.animate-float-1,
-.animate-float-2,
-.animate-float-3,
-.animate-float-4,
-.animate-snowfall,
-.animate-rainfall,
-.animate-lightning,
-.animate-lightning-2 {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  transform-style: preserve-3d;
 }

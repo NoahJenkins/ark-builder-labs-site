@@ -6,6 +6,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "ci/**": false,
+      "dependabot/github_actions/**": false
+    }
+  },
   "rewrites": [
     { "source": "/opengraph-image", "destination": "/opengraph-image.png" },
     { "source": "/twitter-image", "destination": "/opengraph-image.png" }
