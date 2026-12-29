@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
+import type { AddressInfo } from 'node:net'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { gzipSync } from 'node:zlib'
@@ -97,4 +98,5 @@ if (process.argv.includes('--dev')) {
   }
 }
 
-server.listen(PORT, () => console.log(`Serving http://localhost:${PORT}`))
+// PORT=0 takes any free port, so print the real one. playwright.config.ts reads this line.
+server.listen(PORT, () => console.log(`Serving http://localhost:${(server.address() as AddressInfo).port}`))
