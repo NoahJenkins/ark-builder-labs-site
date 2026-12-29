@@ -48,7 +48,7 @@ Workflow: `.github/workflows/dependabot-auto-merge.yml` (event-driven, no pollin
 
 ## pr-repair
 
-Workflow: `.github/workflows/pr-repair.yml`; see `docs/pr-repair.md`. It runs only for failed CI on `dependabot/**` and `pr-repair/**` branches, plus one daily sweep.
+Workflow: `.github/workflows/pr-repair.yml`; see `docs/pr-repair.md`. It runs after failed CI on `dependabot/**` branches, after every CI run on `pr-repair/**` branches, once a day, and as a self-test on pull requests that edit its policy.
 
 ## Production Deploys
 

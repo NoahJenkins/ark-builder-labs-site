@@ -5,3 +5,7 @@
   min-height: 500px;
   overflow: hidden;
 }
+[data-contact-form] .animate-spin {
+  border-color: currentColor;
+  border-top-color: transparent;
+}

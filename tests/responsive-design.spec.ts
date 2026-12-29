@@ -12,9 +12,8 @@ for (const [name, width, height] of [
     for (const path of PAGES) {
       await page.goto(path, { waitUntil: 'domcontentloaded' })
       await expect(page.locator('header')).toBeVisible()
-      // Sections waiting to slide in sit off to the side, so measure once all have arrived.
-      await page.evaluate(() => document.querySelectorAll('.reveal, .stagger').forEach((element) => element.classList.add('in-view')))
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width)
+      // Also while sections waiting to slide in still sit off to the side.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width)
     }
   })
 }

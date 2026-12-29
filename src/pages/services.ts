@@ -168,7 +168,7 @@ export function servicePage(service: Service): Page {
             <div class="max-w-6xl mx-auto">
               ${reveal(html`
                 <h2 class="text-3xl md:text-4xl font-bold mb-6">Business <span class="gradient-text">Benefits</span></h2>
-                <p class="text-lg text-muted-foreground">How our ${service.title.toLowerCase()} services drive real business value</p>
+                <p class="text-lg text-muted-foreground">How our ${service.title} services drive real business value</p>
               `, { className: 'text-center mb-16' })}
               ${stagger(
                 BENEFITS[service.id].map((benefit) => html`

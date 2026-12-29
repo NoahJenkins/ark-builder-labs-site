@@ -18,7 +18,7 @@ interface Issue {
 // Any script: only markup and control characters are refused.
 const NAME = /^[^<>\p{Cc}]+$/u
 const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/
-const SPAM = [/<script/i, /javascript:/i, /vbscript:/i, /onload\s*=/i, /onerror\s*=/i, /<iframe/i, /<object/i, /<embed/i]
+const SPAM = [/<script/i, /javascript:(?=\S)/i, /vbscript:/i, /onload\s*=/i, /onerror\s*=/i, /<iframe/i, /<object/i, /<embed/i]
 
 const LIMITS = {
   name: { max: 100, required: 'Name is required', tooLong: 'Name too long' },
@@ -38,7 +38,8 @@ export function validate(input: unknown): { data: Submission } | { issues: Issue
   const data: Record<string, string> = {}
 
   for (const [field, { max, required, tooLong }] of Object.entries(LIMITS)) {
-    const value = values[field]
+    const given = values[field]
+    const value = typeof given === 'string' ? given.trim() : given
     if (value === undefined && required === undefined) continue
     if (typeof value !== 'string') issues.push({ field, message: 'Invalid input: expected string' })
     else if (required !== undefined && value === '') issues.push({ field, message: required })
@@ -103,7 +104,16 @@ function reply(status: number, body: object, headers: Record<string, string> = {
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    // Vercel sets this header to the real client address.
+    let input: unknown
+    try {
+      input = await request.json()
+    } catch {
+      return reply(400, { error: 'Invalid JSON' })
+    }
+    const result = validate(input)
+    if ('issues' in result) return reply(400, { error: 'Validation failed', details: result.issues })
+
+    // Only complete submissions count. Vercel sets this header to the real client address.
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
     if (isRateLimited(ip)) {
       return reply(429, { error: 'Rate limit exceeded. Please try again later.' }, {
@@ -112,9 +122,6 @@ export async function POST(request: Request): Promise<Response> {
         'X-RateLimit-Remaining': '0',
       })
     }
-
-    const result = validate(await request.json())
-    if ('issues' in result) return reply(400, { error: 'Validation failed', details: result.issues })
 
     const submission = { ...result.data, email: result.data.email.toLowerCase() }
     const { message } = submission

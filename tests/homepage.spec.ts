@@ -43,3 +43,10 @@ test.describe('Homepage', () => {
     await context.close()
   })
 })
+
+test('nothing moves for a visitor who asked for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('[data-weather] > *').first()).toBeAttached()
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})

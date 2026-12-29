@@ -50,15 +50,14 @@ function field(name: string, label: string, control: Raw): Raw {
 
 function status(name: string, tone: 'success' | 'destructive', message: string): Raw {
   const box = tone === 'success' ? 'bg-success/10' : 'bg-destructive/10'
-  const text = tone === 'success' ? 'text-success' : 'text-destructive'
   return html`
-    <div data-status="${name}" class="flex items-center space-x-2 p-4 ${box} border rounded-lg" hidden>
-      ${icon(tone === 'success' ? 'CheckCircle' : 'AlertCircle', `h-5 w-5 ${text}`)}
-      <p class="${text}">${message}</p>
+    <div data-status="${name}" role="alert" class="flex items-center space-x-2 p-4 ${box} border rounded-lg" hidden>
+      ${icon(tone === 'success' ? 'CheckCircle' : 'AlertCircle', `h-5 w-5 flex-shrink-0 ${tone === 'success' ? 'text-success' : 'text-destructive'}`)}
+      <p>${message}</p>
     </div>`
 }
 
-/** Behaviour lives in src/client/contact.ts. */
+/** Behaviour lives in src/client/contact.ts, which also enables the button. Without it, sending would put the fields in the URL. */
 function contactForm(): Raw {
   return html`
     <div class="${CARD} hover:shadow-md w-full max-w-2xl mx-auto">
@@ -83,9 +82,9 @@ function contactForm(): Raw {
           ${status('success', 'success', "Thank you! We'll get back to you within 24 hours.")}
           ${status('error', 'destructive', 'Something went wrong. Please try again or email us directly.')}
           ${status('rate-limit', 'destructive', 'Rate limit exceeded')}
-          <button type="submit" class="${buttonClass({ size: 'lg', className: 'w-full' })}">
+          <button type="submit" disabled class="${buttonClass({ size: 'lg', className: 'w-full' })}">
             <span data-when="idle" class="contents">${icon('Send', 'h-4 w-4 mr-2')}Send Message</span>
-            <span data-when="sending" class="contents" hidden><span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>Sending...</span>
+            <span data-when="sending" class="contents" hidden><span class="w-4 h-4 border-2 rounded-full animate-spin mr-2"></span>Sending...</span>
           </button>
           <p class="text-sm text-muted-foreground text-center">Or email us directly at <a href="mailto:${SITE_CONFIG.email}" class="text-primary hover:underline">${SITE_CONFIG.email}</a></p>
         </form>

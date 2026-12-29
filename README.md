@@ -33,7 +33,7 @@ definitions. The reasons are in
 - **Services**: Main services page with detailed individual service pages
   - Web & Mobile Development
   - Cloud Engineering & Consulting
-  - AI Technology Consulting
+  - AI and Automation Consulting
 - **Blog**: Markdown posts with categories and featured posts
 - **Contact**: Contact form, FAQ, and Cal.com booking calendar
 
@@ -96,7 +96,7 @@ FORMSPREE_DEPLOY_KEY=your-formspree-deploy-key
 
 Notes:
 - The contact endpoint checks its input, applies basic rate limiting, and logs only a 100‑char message preview for privacy.
-- `pnpm run start` and `pnpm run dev` read `.env.local`.
+- `pnpm run start` and `pnpm run dev` read `.env.local`. Without `NEXT_PUBLIC_FORMSPREE_ENDPOINT`, a form sent from a local server goes to the company's real inbox.
 
 ### Customization
 - **Site Configuration**: Update `src/lib/constants.ts` for company info, services, and navigation

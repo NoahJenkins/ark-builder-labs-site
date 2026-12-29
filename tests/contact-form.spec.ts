@@ -53,6 +53,17 @@ test.describe('Contact form', () => {
     expect(bodies).toEqual([])
   })
 
+  test('refuses blank text, and accepts an address with an apostrophe', async ({ page }) => {
+    const bodies = await mockApi(page)
+    await fillForm(page)
+    await page.getByLabel('Name *').fill('   ')
+    await page.getByLabel('Email *').fill("o'brien@example.com")
+    await page.getByRole('button', { name: 'Send Message' }).click()
+    await expect(page.getByText('Name is required')).toBeVisible()
+    await expect(page.getByText('Invalid email address')).toBeHidden()
+    expect(bodies).toEqual([])
+  })
+
   test('shows progress while sending and blocks a second click', async ({ page }) => {
     let answer = () => {}
     await page.route('**/api/contact', async (route) => {
@@ -70,7 +81,7 @@ test.describe('Contact form', () => {
     await mockApi(page, 429, 502)
     await fillForm(page)
     await page.getByRole('button', { name: 'Send Message' }).click()
-    await expect(page.getByText('Rate limit exceeded')).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveText('Rate limit exceeded')
 
     await page.getByRole('button', { name: 'Send Message' }).click()
     await expect(page.getByText('Something went wrong. Please try again or email us directly.')).toBeVisible()
@@ -79,9 +90,16 @@ test.describe('Contact form', () => {
   })
 })
 
-test('the endpoint itself refuses an invalid submission', async ({ request }, { project }) => {
-  // One address per browser: the endpoint allows three requests per address.
-  const response = await request.post('/api/contact', { data: { name: '' }, headers: { 'x-forwarded-for': project.name } })
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the form cannot put what was typed into the address', async ({ page }) => {
+    await page.goto('/contact')
+    await expect(page.getByRole('button', { name: 'Send Message' })).toBeDisabled()
+  })
+})
+
+test('the endpoint itself refuses an invalid submission', async ({ request }) => {
+  const response = await request.post('/api/contact', { data: { name: '' } })
   expect(response.status()).toBe(400)
 })
 
