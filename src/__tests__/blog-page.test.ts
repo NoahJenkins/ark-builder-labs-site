@@ -40,34 +40,55 @@ const withoutImage: BlogPost = {
 // The featured post is not the newest, so only the page itself can put it first.
 const posts = [withImage, featured, withoutImage]
 
-const matches = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((match) => match[1]!)
+interface Element {
+  attributes: Record<string, string>
+  /** What is between its tags, nested markup included. */
+  inner: string
+  /** The same without any tags. */
+  text: string
+}
 
-/** Every whole <div>, nested content included, whose opening tag matches. */
-function divs(text: string, opening: RegExp): string[] {
-  return [...text.matchAll(/<div\b[^>]*>/g)].filter(([tag]) => opening.test(tag)).map(({ index }) => {
-    let depth = 0
-    for (const tag of text.slice(index).matchAll(/<div\b|<\/div>/g)) {
-      depth += tag[0] === '</div>' ? -1 : 1
-      if (depth === 0) return text.slice(index, index + tag.index + tag[0].length)
+/** Every element of one kind, in page order. A repeated attribute is an error, because browsers silently use only the first. */
+function elements(markup: string, name: string): Element[] {
+  const opening = new RegExp(`<${name}(?=[\\s>])((?:"[^"]*"|[^">])*)>`, 'g')
+  return [...markup.matchAll(opening)].map((match) => {
+    const attributes: Record<string, string> = {}
+    for (const [, key = '', value = ''] of match[1]!.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) {
+      assert.ok(!Object.hasOwn(attributes, key.toLowerCase()), `<${name}> repeats its ${key} attribute`)
+      attributes[key.toLowerCase()] = value
     }
-    throw new Error('a <div> is never closed')
+    if (name === 'img') return { attributes, inner: '', text: '' }
+
+    const rest = markup.slice(match.index + match[0].length)
+    let depth = 1
+    for (const tag of rest.matchAll(new RegExp(`<(/?)${name}(?=[\\s>])`, 'g'))) {
+      depth += tag[1] === '/' ? -1 : 1
+      if (depth === 0) {
+        const inner = rest.slice(0, tag.index)
+        return { attributes, inner, text: inner.replace(/<[^>]*>/g, '') }
+      }
+    }
+    throw new Error(`a <${name}> is never closed`)
   })
 }
 
-/** Every whole link as its destination and its text. An href on any other element is not a link. */
-const links = (text: string) =>
-  [...text.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>(.*?)<\/a>/gs)].map(([, href, content]) => [href, content!.replace(/<[^>]*>/g, '')])
+const texts = (markup: string, name: string) => elements(markup, name).map(({ text }) => text)
+const links = (markup: string) => elements(markup, 'a').map(({ attributes, text }) => [attributes['href'], text])
+const cards = (markup: string) => elements(markup, 'div').filter(({ attributes }) => attributes['data-category'] !== undefined)
+const titles = (card: Element) => [...texts(card.inner, 'h2'), ...texts(card.inner, 'h3')]
 
-const cards = (text: string) => divs(text, /\sdata-category="/)
-const titles = (text: string) => matches(text, /<h[23][^>]*>([^<]*)<\/h[23]>/g)
+test('the checks below refuse a repeated attribute, which could hide a wrong link', () => {
+  assert.throws(() => links('<a href="/wrong" href="/blog/right">Read</a>'), /<a> repeats its href attribute/)
+  assert.deepEqual(links('<a class="link" href="/blog/right"><span>Read</span></a>'), [['/blog/right', 'Read']])
+})
 
 test('shows the featured post first and the other posts in the card grid', () => {
   const page = blogPage(posts).body.value
   assert.deepEqual(cards(page).map(titles), [['Small models'], ['Edge caching'], ['Cost alerts']])
 
-  const grids = divs(page, /class="grid [^"]*\blg:grid-cols-3\b/)
+  const grids = elements(page, 'div').filter(({ attributes }) => attributes['class']?.split(' ').includes('lg:grid-cols-3'))
   assert.equal(grids.length, 1)
-  assert.deepEqual(cards(grids[0]!).map(titles), [['Edge caching'], ['Cost alerts']])
+  assert.deepEqual(cards(grids[0]!.inner).map(titles), [['Edge caching'], ['Cost alerts']])
 })
 
 for (const [post, date, linkText] of [
@@ -78,10 +99,10 @@ for (const [post, date, linkText] of [
   test(`the "${post.title}" card shows its own details, category and link`, () => {
     const card = cards(blogPage(posts).body.value).find((candidate) => titles(candidate).includes(post.title))
     assert.ok(card)
-    assert.deepEqual(links(card), [[`/blog/${post.slug}`, linkText]])
-    assert.deepEqual(matches(card, /<p[^>]*>([^<]*)<\/p>/g), [post.excerpt])
-    assert.deepEqual(matches(card, /<span>([^<]*)<\/span>/g).slice(0, 2), [date, post.readTime])
-    assert.deepEqual(matches(card, /\sdata-category="([^"]*)"/g), [post.category])
+    assert.equal(card.attributes['data-category'], post.category)
+    assert.deepEqual(links(card.inner), [[`/blog/${post.slug}`, linkText]])
+    assert.deepEqual(texts(card.inner, 'p'), [post.excerpt])
+    assert.deepEqual(texts(card.inner, 'span').slice(0, 2), [date, post.readTime])
   })
 }
 
@@ -94,30 +115,31 @@ const imageUrls = fs
 
 for (const [kind, isFeatured, icon] of [['featured', true, '📝'], ['grid', false, '📄']] as const) {
   test(`a ${kind} card shows its image, or the fallback icon without one`, () => {
-    const [illustrated = ''] = cards(blogPage([{ ...withImage, featured: isFeatured }]).body.value)
-    const images = matches(illustrated, /(<img\b[^>]*>)/g)
-    assert.equal(images.length, 1)
-    assert.deepEqual(matches(images[0]!, /\salt="([^"]*)"/g), ['Edge caching'])
-    const sources = matches(images[0]!, /\ssrc="([^"]*)"/g)
-    assert.equal(sources.length, 1)
-    const candidates = matches(images[0]!, /\ssrcset="([^"]*)"/g).flatMap((srcset) => srcset.split(', ').map((entry) => entry.split(' ')[0]!))
-    assert.deepEqual([...sources, ...candidates].filter((url) => !imageUrls.includes(url)), [])
-    assert.ok(!illustrated.includes(icon))
+    const [illustrated] = cards(blogPage([{ ...withImage, featured: isFeatured }]).body.value)
+    assert.ok(illustrated)
+    const images = elements(illustrated.inner, 'img').map(({ attributes }) => attributes)
+    assert.deepEqual(images.map(({ alt }) => alt), ['Edge caching'])
+    const { src, srcset } = images[0]!
+    assert.ok(src && srcset)
+    const urls = [src, ...srcset.split(', ').map((entry) => entry.split(' ')[0]!)]
+    assert.deepEqual(urls.filter((url) => !imageUrls.includes(url)), [])
+    assert.ok(!illustrated.text.includes(icon))
 
-    const [plain = ''] = cards(blogPage([{ ...withoutImage, featured: isFeatured }]).body.value)
-    assert.doesNotMatch(plain, /<img/)
-    assert.ok(plain.includes(`>${icon}</div>`))
+    const [plain] = cards(blogPage([{ ...withoutImage, featured: isFeatured }]).body.value)
+    assert.ok(plain)
+    assert.deepEqual(elements(plain.inner, 'img'), [])
+    assert.ok(texts(plain.inner, 'div').includes(icon))
   })
 }
 
 test('the category buttons are All, then each category once', () => {
-  const buttons = [...blogPage(posts).body.value.matchAll(/<button[^>]*\sdata-filter="([^"]*)"[^>]*>([^<]*)<\/button>/g)]
-  assert.deepEqual(buttons.map(([, filter, label]) => [filter, label]), [['All', 'All'], ['Cloud', 'Cloud'], ['AI', 'AI']])
+  const buttons = elements(blogPage(posts).body.value, 'button').map(({ attributes, text }) => [attributes['data-filter'], text])
+  assert.deepEqual(buttons, [['All', 'All'], ['Cloud', 'Cloud'], ['AI', 'AI']])
 })
 
 test('says Coming Soon when there are no posts', () => {
   const page = blogPage([]).body.value
-  assert.match(page, /<h3[^>]*>Coming Soon<\/h3>/)
+  assert.deepEqual(texts(page, 'h3'), ['Coming Soon'])
   assert.doesNotMatch(page, /data-category|data-filter/)
   assert.doesNotMatch(blogPage(posts).body.value, /Coming Soon/)
 })
@@ -125,7 +147,7 @@ test('says Coming Soon when there are no posts', () => {
 test('a post page shows its heading, Markdown body and a link back to the blog', () => {
   const page = blogPostPage(featured)
   assert.equal(page.path, '/blog/small-models')
-  assert.deepEqual(matches(page.body.value, /<h1[^>]*>([^<]*)<\/h1>/g), ['Small models'])
+  assert.deepEqual(texts(page.body.value, 'h1'), ['Small models'])
   assert.match(page.body.value, /<h2[^>]*>Why small<\/h2><p[^>]*>They are <strong>fast<\/strong>\.<\/p><ul[^>]*><li[^>]*>Cheap<\/li><li[^>]*>Local<\/li><\/ul>/)
   assert.deepEqual(links(page.body.value), [['/blog', 'Back to Blog']])
 })
