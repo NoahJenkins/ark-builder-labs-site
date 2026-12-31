@@ -40,6 +40,18 @@ const withoutImage: BlogPost = {
 // The featured post is not the newest, so only the page itself can put it first.
 const posts = [withImage, featured, withoutImage]
 
+/**
+ * The markup that a browser shows. Comments, and elements whose content it does not show, are dropped with
+ * everything in them. Nothing on these pages starts out hidden, so a hidden or inert element is an error.
+ */
+function live(markup: string): string {
+  const shown = markup.replace(/<!--.*?(?:--!?>|$)|<(template|script|style|noscript|textarea)(?=[\s>]).*?(?:<\/\1\s*>|$)/gis, '')
+  for (const [tag] of shown.matchAll(/<[a-z](?:"[^"]*"|[^">])*>/gi)) {
+    assert.doesNotMatch(tag.replace(/"[^"]*"/g, ''), /\s(hidden|inert)(?=[\s=>])/i, 'an element is hidden')
+  }
+  return shown
+}
+
 interface Element {
   attributes: Record<string, string>
   /** What is between its tags, nested markup included. */
@@ -82,8 +94,20 @@ test('the checks below refuse a repeated attribute, which could hide a wrong lin
   assert.deepEqual(links('<a class="link" href="/blog/right"><span>Read</span></a>'), [['/blog/right', 'Read']])
 })
 
+test('the checks below ignore markup that a browser does not show', () => {
+  const link = '<a href="/blog/right">Read</a>'
+  for (const dead of [`<!-- ${link} -->`, `<!--\n${link}\n-->`, `<!-- ${link}`, `<template>${link}</template>`, `<noscript>${link}</noscript>`]) {
+    assert.deepEqual(links(live(`<p>Before</p>${dead}`)), [], dead)
+  }
+  assert.deepEqual(links(live(`<!-- one -->${link}<!-- two -->`)), [['/blog/right', 'Read']])
+  assert.throws(() => live(`<div class="p-6" hidden>${link}</div>`), /an element is hidden/)
+  assert.doesNotThrow(() => live('<svg aria-hidden="true" class="a hidden b"></svg>'))
+})
+
+const blogMarkup = (published: readonly BlogPost[]) => live(blogPage(published).body.value)
+
 test('shows the featured post first and the other posts in the card grid', () => {
-  const page = blogPage(posts).body.value
+  const page = blogMarkup(posts)
   assert.deepEqual(cards(page).map(titles), [['Small models'], ['Edge caching'], ['Cost alerts']])
 
   const grids = elements(page, 'div').filter(({ attributes }) => attributes['class']?.split(' ').includes('lg:grid-cols-3'))
@@ -97,7 +121,7 @@ for (const [post, date, linkText] of [
   [withoutImage, '1/2/2025', 'Read'],
 ] as const) {
   test(`the "${post.title}" card shows its own details, category and link`, () => {
-    const card = cards(blogPage(posts).body.value).find((candidate) => titles(candidate).includes(post.title))
+    const card = cards(blogMarkup(posts)).find((candidate) => titles(candidate).includes(post.title))
     assert.ok(card)
     assert.equal(card.attributes['data-category'], post.category)
     assert.deepEqual(links(card.inner), [[`/blog/${post.slug}`, linkText]])
@@ -115,7 +139,7 @@ const imageUrls = fs
 
 for (const [kind, isFeatured, icon] of [['featured', true, '📝'], ['grid', false, '📄']] as const) {
   test(`a ${kind} card shows its image, or the fallback icon without one`, () => {
-    const [illustrated] = cards(blogPage([{ ...withImage, featured: isFeatured }]).body.value)
+    const [illustrated] = cards(blogMarkup([{ ...withImage, featured: isFeatured }]))
     assert.ok(illustrated)
     const images = elements(illustrated.inner, 'img').map(({ attributes }) => attributes)
     assert.deepEqual(images.map(({ alt }) => alt), ['Edge caching'])
@@ -125,7 +149,7 @@ for (const [kind, isFeatured, icon] of [['featured', true, '📝'], ['grid', fal
     assert.deepEqual(urls.filter((url) => !imageUrls.includes(url)), [])
     assert.ok(!illustrated.text.includes(icon))
 
-    const [plain] = cards(blogPage([{ ...withoutImage, featured: isFeatured }]).body.value)
+    const [plain] = cards(blogMarkup([{ ...withoutImage, featured: isFeatured }]))
     assert.ok(plain)
     assert.deepEqual(elements(plain.inner, 'img'), [])
     assert.ok(texts(plain.inner, 'div').includes(icon))
@@ -133,21 +157,22 @@ for (const [kind, isFeatured, icon] of [['featured', true, '📝'], ['grid', fal
 }
 
 test('the category buttons are All, then each category once', () => {
-  const buttons = elements(blogPage(posts).body.value, 'button').map(({ attributes, text }) => [attributes['data-filter'], text])
+  const buttons = elements(blogMarkup(posts), 'button').map(({ attributes, text }) => [attributes['data-filter'], text])
   assert.deepEqual(buttons, [['All', 'All'], ['Cloud', 'Cloud'], ['AI', 'AI']])
 })
 
 test('says Coming Soon when there are no posts', () => {
-  const page = blogPage([]).body.value
+  const page = blogMarkup([])
   assert.deepEqual(texts(page, 'h3'), ['Coming Soon'])
   assert.doesNotMatch(page, /data-category|data-filter/)
-  assert.doesNotMatch(blogPage(posts).body.value, /Coming Soon/)
+  assert.doesNotMatch(blogMarkup(posts), /Coming Soon/)
 })
 
 test('a post page shows its heading, Markdown body and a link back to the blog', () => {
   const page = blogPostPage(featured)
+  const markup = live(page.body.value)
   assert.equal(page.path, '/blog/small-models')
-  assert.deepEqual(texts(page.body.value, 'h1'), ['Small models'])
-  assert.match(page.body.value, /<h2[^>]*>Why small<\/h2><p[^>]*>They are <strong>fast<\/strong>\.<\/p><ul[^>]*><li[^>]*>Cheap<\/li><li[^>]*>Local<\/li><\/ul>/)
-  assert.deepEqual(links(page.body.value), [['/blog', 'Back to Blog']])
+  assert.deepEqual(texts(markup, 'h1'), ['Small models'])
+  assert.match(markup, /<h2[^>]*>Why small<\/h2><p[^>]*>They are <strong>fast<\/strong>\.<\/p><ul[^>]*><li[^>]*>Cheap<\/li><li[^>]*>Local<\/li><\/ul>/)
+  assert.deepEqual(links(markup), [['/blog', 'Back to Blog']])
 })
