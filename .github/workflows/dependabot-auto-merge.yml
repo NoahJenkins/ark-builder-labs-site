@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
 
-      - name: Label ungrouped majors for repair/review
+      - name: Label ungrouped majors for review
         if: >-
           steps.meta.outputs.update-type == 'version-update:semver-major'
           && steps.meta.outputs.dependency-group == ''
