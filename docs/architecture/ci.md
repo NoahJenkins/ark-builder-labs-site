@@ -1,6 +1,6 @@
 # CI and Branch Protection Architecture
 
-Last updated: 2026-12-28
+Last updated: 2026-12-31
 
 ## CI Required Checks
 
@@ -42,13 +42,9 @@ Workflow: `.github/workflows/dependabot-auto-merge.yml` (event-driven, no pollin
 
 - Trigger: `pull_request` on `opened`, `synchronize`, `reopened`, for non-draft PRs into `main` authored by `dependabot[bot]` whose head repository is this one. `github.actor` is not a condition. Nothing from the PR is checked out or executed.
 - Patch/minor updates, grouped updates, and every GitHub Actions bump get native auto-merge (`gh pr merge --auto --squash`). GitHub waits for the four required checks.
-- Ungrouped major updates get the `major-update` label and are left to pr-repair or a human.
+- Ungrouped major updates get the `major-update` label and are left to a human.
 - Auto-merge is enabled with `GITHUB_TOKEN`, so the merge itself does not start the `push` CI run on `main`. Vercel still deploys because its Git integration is a webhook.
 - Repository prerequisites: `allow_auto_merge` and `allow_squash_merge` enabled.
-
-## pr-repair
-
-Workflow: `.github/workflows/pr-repair.yml`; see `docs/pr-repair.md`. It runs after failed CI on `dependabot/**` branches, after every CI run on `pr-repair/**` branches, once a day, and as a self-test on pull requests that edit its policy.
 
 ## Production Deploys
 
