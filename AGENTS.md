@@ -10,6 +10,7 @@ This file provides guidance to agents when working with code in this repository.
 - Testing
   - What a change does to the site: `pnpm run compare` builds this checkout and its merge base with `origin/main`, then lists the built files that differ, and the pages that use a changed image or font. It takes under a second and needs no install. Run it before any browser comparison: open only the pages it names, and none if the site is identical. It does not cover `api/` or `vercel.json`.
   - Unit tests: `node --test src/__tests__/blog.test.ts` for one file, `pnpm test` for all.
+  - A test that reads markup must check the whole element: the tag as well as the attribute (`<a href>`, not any `href`), and a file URL against the files in `public/`, not a prefix.
   - E2E: `pnpm run test:e2e tests/navigation.spec.ts`. Playwright builds the site and serves it on a free port that the system chooses, never on a server that already runs, so no `PORT` is needed and checkouts can test at the same time. It runs Chromium only, like CI; use `pnpm run test:e2e:all` just for changes that browsers may treat differently.
 
 - Key non-obvious rules (avoid mistakes)
